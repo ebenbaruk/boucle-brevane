@@ -91,10 +91,16 @@ export default function Home() {
   }
 
   async function runDiscovery() {
-    setBusy("discover"); setError(null); setFeed([]); setStage("discovery"); setBuilding(null);
+    // L'ancien diagnostic disparaît : seul ce que l'agent produit maintenant s'affichera.
+    const prev = diagRef.current;
+    let produced = false;
+    setDiag(null); setBusy("discover"); setError(null); setFeed([]); setStage("discovery"); setBuilding(null); setShowLog(true);
     const h = handler();
-    try { await streamEvents("/api/discover", { already: agents.map((a) => a.titre) }, h.on); } catch (e) { setError((e as Error).message); }
+    const on = (e: FEvent) => { if (e.t === "proposals") produced = true; h.on(e); };
+    try { await streamEvents("/api/discover", { already: agents.map((a) => a.titre) }, on); } catch (e) { setError((e as Error).message); }
     h.flush(); setBusy(null);
+    if (!produced && prev) setDiag(prev);
+    else setShowLog(false);
   }
 
   async function runBuild(o: Opportunity) {
