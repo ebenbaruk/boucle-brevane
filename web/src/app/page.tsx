@@ -247,7 +247,7 @@ export default function Landing() {
             {[
               { v: <Counter to={310000} />, l: "lignes lues sur 10 sources" },
               { v: <Counter to={54000} />, l: "interventions analysées" },
-              { v: <Counter to={2252} />, l: "interventions à Lyon jamais facturées" },
+              { v: <Counter to={2665} />, l: "interventions à Lyon jamais facturées" },
               { v: <Counter to={3.47} decimals={2} suffix=" M€" />, l: "de créances" },
             ].map((s, i) => (
               <Reveal key={i} delay={i * 90}>
@@ -266,7 +266,7 @@ export default function Landing() {
                 <PixelBar value={90} max={100} color="#9aa1ad" label="ce que croit le planificateur" note="90 %" />
                 <PixelBar value={66} max={100} color={RED} label="la réalité" note="66 %" />
                 <p className="text-[15px] leading-snug">
-                  <span className="font-pixel text-[20px] text-[#d94a3d]">85 %</span> des échecs viennent d&apos;une pièce absente du camion.
+                  <span className="font-pixel text-[20px] text-[#d94a3d]">79 %</span> des pannes non réglées finissent en « pièce à commander ».
                 </p>
               </div>
             </Reveal>

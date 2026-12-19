@@ -245,7 +245,7 @@ export default function Landing() {
             {[
               { v: <Counter to={310000} />, l: "rows read across 10 sources" },
               { v: <Counter to={54000} />, l: "service calls analyzed" },
-              { v: <Counter to={2252} />, l: "service calls in Lyon never invoiced" },
+              { v: <Counter to={2665} />, l: "service calls in Lyon never invoiced" },
               { v: <Counter to={3.47} decimals={2} prefix="€" suffix="M" />, l: "in receivables" },
             ].map((s, i) => (
               <Reveal key={i} delay={i * 90}>
@@ -264,7 +264,7 @@ export default function Landing() {
                 <PixelBar value={90} max={100} color="#9aa1ad" label="what the dispatcher thinks" note="90%" />
                 <PixelBar value={66} max={100} color={RED} label="reality" note="66%" />
                 <p className="text-[15px] leading-snug">
-                  <span className="font-pixel text-[20px] text-[#d94a3d]">85%</span> of failures come down to a part missing from the van.
+                  <span className="font-pixel text-[20px] text-[#d94a3d]">79%</span> of unresolved breakdowns end in "part to order".
                 </p>
               </div>
             </Reveal>
