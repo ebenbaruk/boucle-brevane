@@ -92,19 +92,15 @@ From **−€660k to about +€420k a year**, without hiring anyone: bill every 
 
 ### What we charge
 
-We sell the outcome a team of forward deployed engineers would deliver, not their hours.
+We sell what a team of forward deployed engineers would deliver, at a price a CEO can sign alone.
 
 | | Price | What's included |
 |---|---|---|
 | **Diagnosis** | **Free**, in 48 hours | BOB connects to the tools and delivers the thesis, the blind spots and the leaks, in euros, with sources. The CEO sees the money before paying anything |
-| **BOB Factory** | **€15,000 / month** | All connectors, the CEO workspace, continuous diagnosis, up to 3 systems in production, testing, monitoring and maintenance by BOB |
-| **Extra system** | **€4,000 / month** per system in production | Each new system assembled from the bricks, tested on history, maintained |
-| **Performance fee** | **15% of measured gains**, first 12 months | Revenue recovered, cash collected, costs avoided, measured by BOB's own test bench, before vs after |
-| **Guarantee** | | If measured gains are below **3× what you paid** after 6 months, you stop paying |
+| **Build** | **€9,900 one-off** | BOB builds, tests on history and ships the first 3 systems in 30 days. Under €10k: no board or court approval needed (Brévane's safeguard caps any spend above €10k) |
+| **Subscription** | **€1,490 / month**, cancel anytime | BOB keeps the loop running: monitoring, maintenance, a new diagnosis every month, new systems as the company changes |
 
-**For a company under safeguard like Brévane:** the first 90 days carry no fixed fee, only 25% of the cash BOB actually recovers. Then BOB Factory starts.
-
-**The math for Brévane:** about €180k a year for the Factory plus about €160k of performance fee on roughly €1.1M of gains, so about **€340k for €1.1M of impact and €700k of cash**. The alternative, a team of three forward deployed engineers, costs over €600k a year, takes months to hire, and guarantees nothing.
+**Year one costs under €28k.** A single forward deployed engineer costs €150k to €200k a year; Brévane's identified gains are about €1.1M a year plus €700k of cash.
 
 ### Beyond Brévane
 
@@ -195,6 +191,7 @@ npm run dev
 
 - All data is synthetic, provided by Kaoly. Never contact anyone in it.
 - Every number shown comes from queries on that data. Gains are cautious estimates; the pricing above is our proposal.
+- The landing page is in French by default with an English version at `/en`; the CEO workspace and field app are in English.
 - **See the latest diagnosis** shows a real earlier BOB run (19 December 2026, translated to English). **Analyze the company** runs a new one live.
 - The bricks are deterministic modules written during the hackathon. The AI chooses and tunes them; the tests run on the real data.
 - Connection reads the provided exports. Salesforce, SAP, Slack and HubSpot are greyed out because Brévane doesn't use them.
