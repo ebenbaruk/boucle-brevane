@@ -310,7 +310,7 @@ function DiagView({ diag, agents, busy, onGo }: { diag: Diag; agents: AgentSpec[
             {diag.angles_morts.map((a, i) => (
               <div key={i} className="rise rounded-3xl border border-line bg-card p-6">
                 <p className="text-[12px] font-medium text-muted">{a.qui}</p>
-                <p className="mt-3 text-[17px] leading-snug text-muted line-through decoration-red-400/60">« {a.croyance} »</p>
+                <p className="mt-3 text-[17px] leading-snug text-muted line-through decoration-red-400/60">« {a.croyance.replace(/^[\s«"“]+|[\s»"”]+$/g, "")} »</p>
                 <p className="mt-4 text-[17px] font-semibold leading-snug">{a.realite}</p>
               </div>
             ))}
@@ -332,12 +332,11 @@ function DiagView({ diag, agents, busy, onGo }: { diag: Diag; agents: AgentSpec[
       <section className="mx-auto max-w-6xl">
         <H2 n="04 · Plan à 90 jours" t="Ce qu'il propose de construire." sub="Rien ne se construit sans votre validation, sauf en autopilote." />
         <div className="grid gap-4 lg:grid-cols-3">
-          {horizons.map((h) => (
+          {horizons.filter((h) => diag.items.some((o) => (o.horizon || "Mois 1") === h)).map((h) => (
             <div key={h}>
               <p className="mb-3 font-mono text-[12px] uppercase tracking-wider text-muted">{h}</p>
               <div className="space-y-4">
                 {diag.items.filter((o) => (o.horizon || "Mois 1") === h).map((o) => <PlanCard key={o.id} o={o} disabled={busy} onGo={() => onGo(o)} />)}
-                {diag.items.filter((o) => (o.horizon || "Mois 1") === h).length === 0 && <p className="rounded-3xl border border-dashed border-line p-6 text-[13px] text-muted">—</p>}
               </div>
             </div>
           ))}
