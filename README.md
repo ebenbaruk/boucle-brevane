@@ -8,7 +8,7 @@
 | **Builders (2)** | `[Teammate 1 · GitHub/LinkedIn]` · `[Teammate 2 · GitHub/LinkedIn]` |
 | **Live App (1-click, no login)** | **[boucle-brevane.vercel.app](https://boucle-brevane.vercel.app)** · CEO workspace: **[/app](https://boucle-brevane.vercel.app/app)** · technician app: **[/terrain](https://boucle-brevane.vercel.app/terrain)** |
 | **Demo Link** | **[Demo video (1:30)](docs/demo.mp4)** · screenshots below |
-| **AI Agent Orchestration Chart** | [Section 5](#5-how-we-built-it-with-ai-orchestration-chart) · also as an image: [`docs/ai-orchestration.svg`](docs/ai-orchestration.svg) |
+| **AI Agent Orchestration Chart** | [Section 5](#5-how-we-built-it-with-ai-orchestration-chart) · build workflow: [`docs/ai-orchestration.png`](docs/ai-orchestration.png) · product architecture (the loop): [`docs/ai-architecture.pdf`](docs/ai-architecture.pdf) |
 
 > **Judge 1-click access:** no login, no setup. Open the link, click **launch the demo**, then **Connect everything**.
 
@@ -142,6 +142,8 @@ flowchart TD
 ---
 
 ## 6. Architecture, APIs and credits
+
+![BOB architecture: the loop](docs/ai-architecture.png)
 
 ```mermaid
 flowchart LR

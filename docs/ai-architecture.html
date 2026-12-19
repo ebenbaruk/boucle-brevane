@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOB · AI architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=block" rel="stylesheet">
+<style>
+@page { size: 1600px 900px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1600px; height: 898px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: #f3f1e4; color: #1e2433; font-family: "Space Grotesk", sans-serif; position: relative; overflow: hidden; }
+.px { font-family: "Pixelify Sans", monospace; }
+.box { background: #fbfaf3; border: 3px solid #1e2433; box-shadow: 0 5px 0 #1e2433; }
+.tag { display: inline-block; font-family: "Pixelify Sans"; font-size: 13px; padding: 3px 8px; border: 2px solid #1e2433; background: #fbfaf3; text-transform: lowercase; }
+header { position: absolute; left: 48px; top: 36px; right: 48px; display: flex; align-items: flex-end; justify-content: space-between; }
+h1 { font-size: 46px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
+h1 span { color: #5b8a1e; }
+.sub { font-size: 18px; color: #5d6170; margin-top: 8px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.ground { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(#5b8a1e 0 8px, #466d14 8px 11px, transparent 11px), repeating-linear-gradient(90deg,#9a6a3a 0 16px,#a8743f 16px 32px,#93633a 32px 40px,#a8743f 40px 56px); }
+
+/* Columns */
+.col-title { font-family: "Pixelify Sans"; font-size: 15px; text-transform: lowercase; color: #5d6170; margin-bottom: 10px; }
+.inputs { position: absolute; left: 48px; top: 182px; width: 300px; }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tool { display: flex; align-items: center; gap: 10px; padding: 9px 10px; }
+.tool img, .tool .mono { width: 30px; height: 30px; border-radius: 4px; }
+.tool .mono { display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
+.tool b { font-size: 14px; display: block; line-height: 1.1; }
+.tool i { font-style: normal; font-size: 11px; color: #5d6170; }
+.unify { margin-top: 14px; padding: 14px; text-align: center; }
+.unify b { font-size: 22px; display: block; }
+.unify i { font-style: normal; font-size: 13px; color: #5d6170; }
+
+.outputs { position: absolute; right: 48px; top: 182px; width: 330px; }
+.sys { padding: 14px 16px; margin-bottom: 14px; }
+.sys .row { display: flex; align-items: center; gap: 10px; }
+.sys b { font-size: 18px; }
+.sys p { font-size: 13px; color: #5d6170; margin-top: 6px; line-height: 1.35; }
+.sys .kpi { font-family: "Pixelify Sans"; font-size: 15px; color: #3f7d20; margin-top: 6px; }
+.live { font-family: "Pixelify Sans"; font-size: 12px; color: #3f7d20; }
+
+/* Loop */
+.loop { position: absolute; left: 395px; top: 178px; width: 810px; height: 560px; }
+.loop svg.arrows { position: absolute; inset: 0; }
+.node { position: absolute; width: 196px; padding: 12px 14px; transform: translate(-50%, -50%); }
+.node .n { font-family: "Pixelify Sans"; font-size: 13px; color: #5d6170; display: flex; justify-content: space-between; }
+.node .who { font-size: 11px; padding: 1px 6px; color: #1e2433; background: #f2b632; }
+.node .who.ceo { background: #1e2433; color: #fff; }
+.node h3 { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
+.node p { font-size: 12.5px; color: #5d6170; line-height: 1.3; margin-top: 3px; }
+.node .bar { height: 6px; margin-top: 8px; }
+.center { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); text-align: center; width: 250px; }
+.center .big { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.center .small { font-size: 13px; color: #5d6170; margin-top: 8px; }
+
+/* Bottom */
+.bottom { position: absolute; left: 48px; right: 48px; bottom: 46px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+.bricks, .models { padding: 14px 16px; }
+.bricks .list { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 4px; }
+.brick { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; }
+.models .m { display: flex; justify-content: space-between; font-size: 13.5px; padding: 3px 0; border-bottom: 1px dashed rgba(30,36,51,.2); }
+.models .m:last-child { border-bottom: 0; }
+.models .m b { font-weight: 700; }
+.models .m span { color: #5d6170; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand"><span id="bob-head"></span><span class="tag">ai architecture</span></div>
+    <h1 style="margin-top:10px">BOB builds in a loop: <span>Discovery → Build → Test</span> → Production → again.</h1>
+    <div class="sub">An AI factory that replaces the forward-deployed-engineer bottleneck. The CEO decides. BOB does the rest, then starts over with what it learned.</div>
+  </div>
+</header>
+
+<!-- Inputs -->
+<section class="inputs">
+  <div class="col-title">1 · the company's tools, as they are</div>
+  <div class="tools">
+    <div class="tool box"><img src="https://www.google.com/s2/favicons?domain=sage.com&sz=64"><div><b>Sage 100</b><i>31,663 invoices</i></div></div>
+    <div class="tool box"><img src="https://www.google.com/s2/favicons?domain=ebp.com&sz=64"><div><b>EBP</b><i>Lyon books</i></div></div>
+    <div class="tool box"><img src="https://www.google.com/s2/favicons?domain=sellsy.com&sz=64"><div><b>Sellsy</b><i>CRM · quotes</i></div></div>
+    <div class="tool box"><img src="https://www.google.com/s2/favicons?domain=aircall.io&sz=64"><div><b>Aircall</b><i>93,113 calls</i></div></div>
+    <div class="tool box"><img src="https://www.google.com/s2/favicons?domain=outlook.com&sz=64"><div><b>Outlook</b><i>37,462 emails</i></div></div>
+    <div class="tool box"><img src="https://www.google.com/s2/favicons?domain=teams.microsoft.com&sz=64"><div><b>Teams</b><i>10,830 msgs</i></div></div>
+    <div class="tool box"><img src="https://www.google.com/s2/favicons?domain=microsoft.com/excel&sz=64"><div><b>Excel</b><i>fleet · stock</i></div></div>
+    <div class="tool box"><span class="mono" style="background:#6b7280">B</span><div><b>Paper sheets</b><i>Lyon jobs</i></div></div>
+  </div>
+  <div class="unify box">
+    <b class="px">310,637 rows</b>
+    <i>10 sources · Paris + Lyon unified in one base · 15 interviews + 13 memos</i>
+  </div>
+</section>
+
+<!-- Loop -->
+<section class="loop">
+  <svg class="arrows" viewBox="0 0 810 560">
+    <defs>
+      <marker id="ah" markerWidth="12" markerHeight="12" refX="8" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M0,0 L12,6 L0,12 z" fill="#1e2433"/>
+      </marker>
+    </defs>
+    <ellipse cx="405" cy="255" rx="300" ry="195" fill="none" stroke="#1e2433" stroke-width="4" stroke-dasharray="12 10" opacity=".25"/>
+    <!-- arcs between nodes, clockwise -->
+    <path d="M 505 60 Q 640 80 690 160" stroke="#1e2433" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+    <path d="M 712 318 Q 708 370 672 382" stroke="#1e2433" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+    <path d="M 516 452 Q 405 478 300 452" stroke="#1e2433" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+    <path d="M 140 382 Q 104 370 100 318" stroke="#1e2433" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+    <path d="M 120 160 Q 170 80 305 60" stroke="#1e2433" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+  </svg>
+
+  <div class="node box" style="left:405px; top:58px">
+    <div class="n">01 <span class="who">bob</span></div>
+    <h3>Discovery</h3>
+    <p>Live SQL on every source + reads the interviews. Finds leaks and blind spots.</p>
+    <div class="bar" style="background:#3b6fd9"></div>
+  </div>
+  <div class="node box" style="left:705px; top:240px">
+    <div class="n">02 <span class="who ceo">ceo</span></div>
+    <h3>Decide</h3>
+    <p>Thesis, profit bridge, 90-day plan. The CEO approves, or turns on Autopilot.</p>
+    <div class="bar" style="background:#1e2433"></div>
+  </div>
+  <div class="node box" style="left:620px; top:432px">
+    <div class="n">03 <span class="who">bob</span></div>
+    <h3>Build</h3>
+    <p>Assembles pre-built bricks into real software and tunes them for the company.</p>
+    <div class="bar" style="background:#f2b632"></div>
+  </div>
+  <div class="node box" style="left:190px; top:432px">
+    <div class="n">04 <span class="who">bob</span></div>
+    <h3>Test</h3>
+    <p>Replays the system on 2 years of history. Fails? Fix and re-test until it passes.</p>
+    <div class="bar" style="background:#5b8a1e"></div>
+  </div>
+  <div class="node box" style="left:105px; top:240px">
+    <div class="n">05 <span class="who">bob</span></div>
+    <h3>Production</h3>
+    <p>Ships, monitors, maintains. What it learns feeds the next Discovery.</p>
+    <div class="bar" style="background:#d94a3d"></div>
+  </div>
+
+  <div class="center">
+    <div id="bob-big" style="display:flex;justify-content:center;gap:6px;align-items:flex-end"></div>
+    <div class="big" style="margin-top:12px">↻ the loop<br>never stops</div>
+    <div class="small">Every system BOB ships becomes a tested brick for the next company.</div>
+  </div>
+</section>
+
+<!-- Outputs -->
+<section class="outputs">
+  <div class="col-title">3 · systems live in production</div>
+  <div class="sys box">
+    <div class="row"><span class="brickc" data-c="#3b6fd9"></span><b>Predictive van kit</b></div>
+    <p>connectors + demand forecasting + stock optimizer + test bench</p>
+    <div class="kpi">61% of missing parts predicted · 2019 kit: 9%</div>
+  </div>
+  <div class="sys box">
+    <div class="row"><span class="brickc" data-c="#f2b632"></span><b>Invoice follow-ups</b></div>
+    <p>Sage + EBP connectors + priority scoring + follow-up engine + judge</p>
+    <div class="kpi">€1.77M overdue queued · 895 never chased</div>
+  </div>
+  <div class="sys box">
+    <div class="row"><span class="brickc" data-c="#d94a3d"></span><b>Voice field app</b></div>
+    <p>voice capture + field report + pricing &amp; contracts + warranties</p>
+    <div class="kpi">technician talks → report + receipt, same day</div>
+  </div>
+  <div class="live">● all three built, tested and shipped by BOB on real data</div>
+</section>
+
+<!-- Bottom -->
+<section class="bottom">
+  <div class="bricks box">
+    <div class="col-title" style="margin-bottom:6px">2 · the brick library (pre-built, tested, tuned per company)</div>
+    <div class="list" id="bricklist"></div>
+  </div>
+  <div class="models box">
+    <div class="col-title" style="margin-bottom:6px">models at work</div>
+    <div class="m"><b>Claude Sonnet 5.5</b><span>discovery SQL · plan · brick tuning · field reports</span></div>
+    <div class="m"><b>Claude Haiku 5.5</b><span>agents at runtime · test judge</span></div>
+    <div class="m"><b>Claude Opus 5.5 (Claude Code)</b><span>built BOB with parallel sub-agents</span></div>
+    <div class="m"><b>Next.js 16 · AI SDK 7 · Vercel</b><span>SQLite base · Web Speech (French voice)</span></div>
+  </div>
+</section>
+
+<div class="ground"></div>
+
+<script>
+// Pixel sprites (same art as the app)
+function sprite(rows, pal, s) {
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length;
+  let r = '';
+  rows.forEach((row, y) => { let x = 0; while (x < row.length) { const c = row[x]; let n = 1; while (x + n < row.length && row[x + n] === c) n++; if (pal[c]) r += `<rect x="${x}" y="${y}" width="${n + 0.02}" height="1.02" fill="${pal[c]}"/>`; x += n; } });
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w * s}" height="${h * s}" shape-rendering="crispEdges">${r}</svg>`;
+}
+const BOB = ["......YYYYY.......","....YYYYYYYYY.....","...YYYyYYYYYYY....","..KKKKKKKKKKKKK...","....SSSSSSSSS.....","....SKSSSSKSS.....","....SSSSSSSSS.....","....SSSRRRSSS.....",".....SSSSSSS......","...BBBWWWWWBBB....","..SBBBBWWWBBBBS...","..SBBBBBBBBBBBSGG.","..SBBbbbbbbbBBSGG.","...BBBBBBBBBBB.G..","...BBBB...BBBB....","...BBBB...BBBB....","..KKKKK...KKKKK..."];
+const BP = { Y:"#f2b632", y:"#ffe08a", K:"#1e2433", S:"#f2c29b", R:"#c2564a", B:"#3b6fd9", b:"#7a4a24", W:"#ffffff", G:"#9aa1ad" };
+const CEO = [".....KKKKKK.......","....KKKKKKKK......","....KSSSSSSK......","....SSSSSSSS......","....SKSSSSKS......","....SSSSSSSS......","....SSSRRSSS......",".....SSSSSS.......","...NNNWWRWWNNN....","..SNNNNWRWNNNNS...","..SNNNNWRWNNNNSTT.","..SNNNNNRNNNNNSTT.","...NNNNNNNNNNN.TT.","...NNNN...NNNN....","...NNNN...NNNN....","..KKKKK...KKKKK..."];
+const CP = { K:"#1e2433", S:"#e8b48f", R:"#d94a3d", N:"#2b3242", W:"#ffffff", T:"#9aa1ad" };
+function shade(hex, a) { const n = parseInt(hex.slice(1), 16); const f = c => Math.max(0, Math.min(255, Math.round(c + (a > 0 ? (255 - c) * a : c * a)))); return '#' + ((f(n >> 16) << 16) | (f((n >> 8) & 255) << 8) | f(n & 255)).toString(16).padStart(6, '0'); }
+function brick(c, s) { const st = ".ssss..ssss."; const w = 14; const rows = ["." + st + ".", "." + st + ".", "L".repeat(w), "L" + "c".repeat(w - 2) + "D", "L" + "c".repeat(w - 2) + "D", "L" + "c".repeat(w - 2) + "D", "D".repeat(w)]; return sprite(rows, { s: c, L: shade(c, .25), c: c, D: shade(c, -.3) }, s); }
+document.getElementById('bob-head').innerHTML = sprite(BOB.slice(0, 9), BP, 3) + '<span class="px" style="font-size:26px;font-weight:700;margin-left:6px">bob</span>';
+document.getElementById('bob-head').style.display = 'inline-flex';
+document.getElementById('bob-head').style.alignItems = 'center';
+document.getElementById('bob-big').innerHTML = sprite(CEO, CP, 5) + '<div style="display:flex;flex-direction:column;gap:3px;margin:0 6px 4px">' + brick('#d94a3d', 3) + brick('#f2b632', 3) + brick('#3b6fd9', 3) + '</div>' + sprite(BOB, BP, 5);
+document.querySelectorAll('.brickc').forEach(e => e.innerHTML = brick(e.dataset.c, 2.4));
+const B = [["connectors","#3b6fd9"],["demand forecasting","#f2b632"],["stock optimizer","#f2b632"],["priority scoring","#f2b632"],["follow-up engine","#d94a3d"],["voice capture","#d94a3d"],["field report","#d94a3d"],["pricing & contracts","#5b8a1e"],["warranty detector","#5b8a1e"],["history test bench","#5b8a1e"],["quality judge","#5b8a1e"],["conversational agent","#3b6fd9"]];
+document.getElementById('bricklist').innerHTML = B.map(([n, c]) => `<span class="brick">${brick(c, 2)}${n}</span>`).join('');
+</script>
+</body>
+</html>
