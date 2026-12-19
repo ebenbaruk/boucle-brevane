@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { AgentSpec, Opportunity, FEvent, TestCase, Action } from "@/lib/factory";
+import type { AgentSpec, Opportunity, FEvent, TestCase, Action, Diagnostic } from "@/lib/factory";
 import { streamEvents, load, save, eur } from "@/lib/client";
 import seedAgents from "@/data/seed-agents.json";
 import seedDiag from "@/data/seed-diagnostic.json";
@@ -11,7 +11,7 @@ import { Avatar } from "./ui";
 type Tab = "diagnostic" | "equipe" | "journal";
 type Feed = { id: number; kind: string; label: string; detail?: string };
 type Stage = "discovery" | "validation" | "build" | "test" | "ship";
-type Diag = { these: string; items: Opportunity[]; at: string };
+type Diag = Diagnostic;
 export type JournalItem = { at: string; agent: string; action: Action };
 
 const STAGES: { id: Stage; n: string; label: string }[] = [
@@ -21,7 +21,7 @@ const STAGES: { id: Stage; n: string; label: string }[] = [
   { id: "test", n: "04", label: "Tests" },
   { id: "ship", n: "05", label: "En poste" },
 ];
-const K = { diag: "forge.diag.v3", agents: "forge.agents.v3", journal: "forge.journal.v3" };
+const K = { diag: "forge.diag.v4", agents: "forge.agents.v4", journal: "forge.journal.v4" };
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("diagnostic");
@@ -37,6 +37,10 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<AgentSpec | null>(null);
   const [showLog, setShowLog] = useState(false);
+  const [auto, setAuto] = useState(false);
+  const autoRef = useRef(false);
+  const diagRef = useRef<Diag | null>(null);
+  useEffect(() => { diagRef.current = diag; }, [diag]);
   const idRef = useRef(0);
 
   useEffect(() => {
@@ -61,7 +65,7 @@ export default function Home() {
       flush();
       if (e.t === "phase") setStage(e.phase);
       if (e.t === "step") push({ kind: e.kind, label: e.label, detail: e.detail });
-      if (e.t === "proposals") { const d = { these: e.these, items: e.items, at: new Date().toISOString() }; setDiag(d); save(K.diag, d); setStage("validation"); }
+      if (e.t === "proposals") { setDiag(e.diag); save(K.diag, e.diag); setStage("validation"); }
       if (e.t === "spec") setDraft((d) => ({ ...d, ...e.spec }));
       if (e.t === "test") setTests((t) => { const n = [...t]; n[e.index] = e.test; return n; });
       if (e.t === "shipped") {
@@ -87,6 +91,17 @@ export default function Home() {
     try { await streamEvents("/api/build", { opportunity: o }, h.on); } catch (e) { setError((e as Error).message); }
     h.flush(); setBusy(null);
     setDiag((d) => { if (!d) return d; const n = { ...d, items: d.items.filter((y) => y.id !== o.id) }; save(K.diag, n); return n; });
+  }
+
+  async function autopilot(on: boolean) {
+    autoRef.current = on; setAuto(on);
+    if (!on || busy) return;
+    if (!diagRef.current?.items.length) await runDiscovery();
+    while (autoRef.current && diagRef.current?.items.length) {
+      const next = [...diagRef.current.items].sort((a, b) => b.gain_annuel_eur / Math.max(1, b.effort_jours || 10) - a.gain_annuel_eur / Math.max(1, a.effort_jours || 10))[0];
+      await runBuild(next);
+    }
+    autoRef.current = false; setAuto(false);
   }
 
   function addJournal(agent: string, action: Action) {
@@ -116,20 +131,25 @@ export default function Home() {
         {tab === "diagnostic" && (
           <>
             <section className="pt-20 text-center">
-              <h1 className="mx-auto max-w-4xl text-[46px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[76px]">
-                L&apos;ingénieur IA<br /><span className="text-muted">qui reconstruit votre entreprise.</span>
+              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Opérateur IA autonome</p>
+              <h1 className="mx-auto mt-4 max-w-4xl text-[46px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[78px]">
+                Il comprend l&apos;entreprise.<br /><span className="text-muted">Puis il la reconstruit.</span>
               </h1>
-              <p className="mx-auto mt-6 max-w-xl text-[19px] leading-snug text-muted">Il trouve ce qui coûte. Vous validez. Il construit l&apos;agent.</p>
-              <div className="mt-9 flex justify-center gap-3">
+              <p className="mx-auto mt-6 max-w-xl text-[19px] leading-snug text-muted">Diagnostic, plan, agents, résultats. En boucle.</p>
+              <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                 <button onClick={runDiscovery} disabled={!!busy} className="rounded-full bg-fg px-6 py-3 text-[15px] font-medium text-white transition hover:opacity-85 disabled:opacity-30">
                   {busy === "discover" ? "Diagnostic en cours…" : "Lancer le diagnostic"}
                 </button>
-                <button onClick={() => setTab("equipe")} className="rounded-full border border-line bg-card px-6 py-3 text-[15px] font-medium transition hover:border-fg/30">Voir l&apos;équipe IA</button>
+                <button onClick={() => autopilot(!auto)} className={`flex items-center gap-3 rounded-full border px-5 py-3 text-[15px] font-medium transition ${auto ? "border-accent bg-[#f0f7ff] text-accent" : "border-line bg-card"}`}>
+                  <span className={`relative h-5 w-9 rounded-full transition ${auto ? "bg-accent" : "bg-line"}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${auto ? "left-[18px]" : "left-0.5"}`} /></span>
+                  Autopilote
+                </button>
               </div>
+              {auto && <p className="mt-3 text-[12px] text-accent">Il décide seul : il construit les initiatives dans l&apos;ordre impact / effort.</p>}
             </section>
 
             <section className="mx-auto mt-16 grid max-w-3xl grid-cols-3 divide-x divide-line rounded-3xl border border-line bg-card py-6 text-center">
-              <Kpi v={eur(impact)} l="d'impact par an" />
+              <Kpi v={eur(-660000 + impact)} l="résultat net avec les agents en poste" />
               <Kpi v={String(agents.length)} l="agents en poste" />
               <Kpi v={String(journal.length)} l="actions faites" />
             </section>
@@ -164,16 +184,7 @@ export default function Home() {
 
             {building && <BuildCard o={building} draft={draft} tests={tests} done={stage === "ship" && !busy} onMeet={() => { const a = agents[agents.length - 1]; if (a) setOpen(a); }} />}
 
-            {diag && diag.items.length > 0 && (
-              <section className="mt-20">
-                <p className="text-center font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Diagnostic · {new Date(diag.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} {new Date(diag.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</p>
-                {diag.these && <h2 className="mx-auto mt-4 max-w-3xl text-center text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[36px]">« {diag.these} »</h2>}
-                <div className="mx-auto mt-12 max-w-4xl divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card">
-                  {diag.items.map((o, i) => <OppRow key={o.id} o={o} i={i} disabled={!!busy} onGo={() => runBuild(o)} />)}
-                </div>
-                <p className="mt-4 text-center text-[12px] text-muted">Rien n&apos;est construit sans votre validation.</p>
-              </section>
-            )}
+            {diag && <DiagView diag={diag} agents={agents} busy={!!busy} onGo={runBuild} />}
           </>
         )}
 
@@ -245,6 +256,137 @@ function Log({ feed }: { feed: Feed[] }) {
         </details>
       ))}
     </div>
+  );
+}
+
+function H2({ n, t, sub }: { n: string; t: string; sub?: string }) {
+  return (
+    <div className="mb-8">
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{n}</p>
+      <h2 className="mt-2 text-[30px] font-semibold tracking-[-0.025em] sm:text-[38px]">{t}</h2>
+      {sub && <p className="mt-1 text-[15px] text-muted">{sub}</p>}
+    </div>
+  );
+}
+
+function DiagView({ diag, agents, busy, onGo }: { diag: Diag; agents: AgentSpec[]; busy: boolean; onGo: (o: Opportunity) => void }) {
+  const fmtK = (v: number) => (v < 0 ? "−" : "+") + Math.abs(Math.round(v / 1000)).toLocaleString("fr-FR") + " k€";
+  const live = agents.map((a) => ({ label: `${a.prenom} · ${a.titre}`, v: a.opportunite?.gain_annuel_eur || 0, done: true }));
+  const todo = diag.items.filter((o) => o.levier !== "Trésorerie").map((o) => ({ label: `${o.solution.nom_agent} · ${o.titre}`, v: o.gain_annuel_eur, done: false }));
+  const cash = diag.items.filter((o) => o.levier === "Trésorerie").reduce((s, o) => s + o.gain_annuel_eur, 0);
+  const steps = [...live, ...todo];
+  const start = diag.resultat_actuel_eur ?? -660000;
+  const end = start + steps.reduce((s, x) => s + x.v, 0);
+  const lo = Math.min(start, 0), hi = Math.max(end, 0, 1);
+  const X = (v: number) => ((v - lo) / (hi - lo)) * 100;
+  let acc = start;
+  const horizons = ["Semaine 1", "Mois 1", "Trimestre 1"];
+  return (
+    <div className="mt-24 space-y-28">
+      <section className="text-center">
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Thèse · {new Date(diag.at).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</p>
+        <h2 className="mx-auto mt-5 max-w-4xl text-[32px] font-semibold leading-[1.1] tracking-[-0.025em] sm:text-[46px]">{diag.these}</h2>
+      </section>
+
+      {diag.raisonnement?.length > 0 && (
+        <section className="mx-auto max-w-4xl">
+          <H2 n="01 · Premiers principes" t="Comment Brévane gagne, et où elle perd." />
+          <ol className="divide-y divide-line border-y border-line">
+            {diag.raisonnement.map((r, i) => (
+              <li key={i} className="rise grid grid-cols-[40px_1fr] items-baseline gap-4 py-5 sm:grid-cols-[40px_1fr_220px]">
+                <span className="font-mono text-[12px] text-muted">{String(i + 1).padStart(2, "0")}</span>
+                <p className="text-[19px] leading-snug tracking-tight">{r.idee}</p>
+                <p className="col-start-2 font-mono text-[14px] font-medium text-accent sm:col-start-3 sm:text-right">{r.chiffre}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {diag.angles_morts?.length > 0 && (
+        <section className="mx-auto max-w-5xl">
+          <H2 n="02 · Angles morts" t="Ce qu'ils croient. Ce que disent les données." />
+          <div className="grid gap-4 md:grid-cols-3">
+            {diag.angles_morts.map((a, i) => (
+              <div key={i} className="rise rounded-3xl border border-line bg-card p-6">
+                <p className="text-[12px] font-medium text-muted">{a.qui}</p>
+                <p className="mt-3 text-[17px] leading-snug text-muted line-through decoration-red-400/60">« {a.croyance} »</p>
+                <p className="mt-4 text-[17px] font-semibold leading-snug">{a.realite}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="mx-auto max-w-4xl">
+        <H2 n="03 · Pont du résultat" t={`De ${fmtK(start)} à ${fmtK(end)} par an.`} sub="Sans embaucher. Chaque marche est un agent IA." />
+        <div className="space-y-2.5">
+          <Bar label="Résultat net 2026" from={X(Math.min(start, 0))} to={X(Math.max(start, 0))} value={fmtK(start)} tone="bad" />
+          {steps.map((s, i) => { const a0 = acc; acc += s.v; return <Bar key={i} label={s.label} from={X(a0)} to={X(acc)} value={fmtK(s.v)} tone={s.done ? "ok" : "todo"} />; })}
+          <Bar label="Résultat projeté" from={X(Math.min(end, 0))} to={X(Math.max(end, 0))} value={fmtK(end)} tone={end >= 0 ? "ok" : "bad"} strong />
+        </div>
+        {cash > 0 && <p className="mt-6 rounded-2xl bg-[#f0f7ff] px-5 py-4 text-[15px]"><span className="font-semibold text-accent">+{Math.round(cash / 1000).toLocaleString("fr-FR")} k€ de trésorerie</span> libérés en plus, par l&apos;encaissement de l&apos;encours (hors résultat).</p>}
+        <p className="mt-4 text-[12px] text-muted">Vert plein : agent en poste. Vert clair : initiative à construire. Gains estimés prudemment à partir des données.</p>
+      </section>
+
+      <section className="mx-auto max-w-6xl">
+        <H2 n="04 · Plan à 90 jours" t="Ce qu'il propose de construire." sub="Rien ne se construit sans votre validation, sauf en autopilote." />
+        <div className="grid gap-4 lg:grid-cols-3">
+          {horizons.map((h) => (
+            <div key={h}>
+              <p className="mb-3 font-mono text-[12px] uppercase tracking-wider text-muted">{h}</p>
+              <div className="space-y-4">
+                {diag.items.filter((o) => (o.horizon || "Mois 1") === h).map((o) => <PlanCard key={o.id} o={o} disabled={busy} onGo={() => onGo(o)} />)}
+                {diag.items.filter((o) => (o.horizon || "Mois 1") === h).length === 0 && <p className="rounded-3xl border border-dashed border-line p-6 text-[13px] text-muted">—</p>}
+              </div>
+            </div>
+          ))}
+        </div>
+        {diag.risques?.length > 0 && (
+          <div className="mt-10 rounded-3xl border border-line bg-card p-6">
+            <p className="text-[12px] font-medium uppercase tracking-wide text-muted">Risques qu&apos;il surveille</p>
+            <ul className="mt-3 grid gap-2 text-[14px] sm:grid-cols-3">{diag.risques.map((r, i) => <li key={i}>· {r}</li>)}</ul>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function Bar({ label, from, to, value, tone, strong }: { label: string; from: number; to: number; value: string; tone: "ok" | "bad" | "todo"; strong?: boolean }) {
+  const color = tone === "bad" ? "bg-red-400" : tone === "ok" ? "bg-ok" : "bg-[#9fd8b2]";
+  return (
+    <div className="rise grid grid-cols-[1fr] items-center gap-2 sm:grid-cols-[260px_1fr_80px] sm:gap-4">
+      <p className={`truncate text-[13px] ${strong ? "font-semibold" : "text-muted"}`}>{label}</p>
+      <div className="relative h-7 rounded-md bg-[#f2f2f5]">
+        <div className={`absolute top-0 h-7 rounded-md ${color}`} style={{ left: `${Math.min(from, to)}%`, width: `${Math.max(0.6, Math.abs(to - from))}%` }} />
+      </div>
+      <p className={`font-mono text-[13px] tabular-nums sm:text-right ${strong ? "font-semibold" : ""}`}>{value}</p>
+    </div>
+  );
+}
+
+function PlanCard({ o, onGo, disabled }: { o: Opportunity; onGo: () => void; disabled: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <article className="rise rounded-3xl border border-line bg-card p-6">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="text-[18px] font-semibold leading-tight tracking-tight">{o.titre}</h3>
+        <p className="shrink-0 text-[18px] font-semibold tabular-nums">{eur(o.gain_annuel_eur)}</p>
+      </div>
+      <p className="mt-2 text-[14px] text-muted">{o.probleme}</p>
+      <div className="mt-5 flex items-center gap-3">
+        <Avatar name={o.solution.nom_agent} small />
+        <div className="min-w-0 flex-1"><p className="text-[14px] font-medium leading-tight">{o.solution.nom_agent.split(",")[0]} <span className="text-muted">· IA</span></p><p className="truncate text-[12px] text-muted">{o.solution.role}</p></div>
+      </div>
+      <p className="mt-3 text-[12px] text-muted">Responsable : {o.responsable || o.utilisateur} · {o.levier} · {o.effort_jours} j</p>
+      <div className="mt-3 flex flex-wrap gap-1.5">{(o.sources || []).map((s, j) => <span key={j} className="rounded-md border border-line px-2 py-0.5 font-mono text-[10.5px] text-muted">{s}</span>)}</div>
+      {open && <div className="mt-3 space-y-1.5 text-[13px]"><p><span className="text-muted">Preuve · </span>{o.preuve}</p><p><span className="text-muted">Calcul · </span>{o.calcul}</p><p><span className="text-muted">Fait · </span>{o.solution.ce_quil_fait.join(" · ")}</p></div>}
+      <div className="mt-5 flex items-center gap-3">
+        <button onClick={onGo} disabled={disabled} className="rounded-full bg-fg px-4 py-2 text-[13px] font-medium text-white transition hover:opacity-85 disabled:opacity-25">Valider et construire</button>
+        <button onClick={() => setOpen(!open)} className="text-[12px] text-accent">{open ? "Moins" : "Pourquoi"}</button>
+      </div>
+    </article>
   );
 }
 

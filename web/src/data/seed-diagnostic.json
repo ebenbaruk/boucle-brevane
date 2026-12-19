@@ -1,84 +1,144 @@
 {
- "these": "Brévane vend du froid mais perd son argent dans les trous entre outils : interventions non facturées, contrats échus, devis sans relance, pièces absentes du camion.",
+ "these": "Brévane vend des heures de technicien, mais en refait un tiers, en oublie à la facturation et encaisse tard.",
+ "raisonnement": [
+  {
+   "idee": "Le résultat vient d'une intervention réussie au premier passage, facturée puis encaissée.",
+   "chiffre": "−660 k€ de résultat net 2026"
+  },
+  {
+   "idee": "Le premier passage échoue une fois sur trois : chaque revisite coûte du temps qu'on ne facture pas.",
+   "chiffre": "10 646 revisites, 66 % au 1er passage"
+  },
+  {
+   "idee": "La cause principale : la pièce n'est pas dans le camion, faute d'un kit à jour depuis 2019.",
+   "chiffre": "85 % des échecs : pièce absente"
+  },
+  {
+   "idee": "Les interventions faites à Lyon sur papier se perdent avant la facturation.",
+   "chiffre": "2 252 interventions Lyon non facturées"
+  },
+  {
+   "idee": "L'argent facturé rentre en 75 jours, alors qu'il n'y a plus de découvert.",
+   "chiffre": "3 470 k€ de créances clients"
+  },
+  {
+   "idee": "Les contrats à reconduction expresse partent faute de relance avant l'échéance.",
+   "chiffre": "44 % non renouvelés, contre 11 % en tacite"
+  }
+ ],
+ "angles_morts": [
+  {
+   "qui": "Directeur des opérations",
+   "croyance": "« Résolution au premier passage, je dirais 80 % »",
+   "realite": "66 % : 10 646 revisites pour 31 589 dépannages."
+  },
+  {
+   "qui": "DAF",
+   "croyance": "« Notre DSO tourne autour de 50 jours »",
+   "realite": "3 470 k€ de créances sur 16 980 k€ TTC : 75 jours."
+  },
+  {
+   "qui": "Responsable service client",
+   "croyance": "« La moitié des appels, c'est pour savoir quand passe le technicien »",
+   "realite": "27 % des appels dont le motif est renseigné."
+  },
+  {
+   "qui": "Acheteuse garanties",
+   "croyance": "« On en rate la moitié »",
+   "realite": "155 pièces sur 224 jamais réclamées à Paris : 69 %."
+  }
+ ],
+ "risques": [
+  "Lyon sans fichier parc : risque de facturer des clients sous contrat.",
+  "Relancer les chaînes trop fort peut les faire partir.",
+  "Revoir le kit : rester sous 10 k€ de stock pour chaque achat."
+ ],
  "items": [
   {
-   "id": "facturation-lyon",
-   "titre": "Facturer chaque intervention Lyon",
-   "probleme": "À Lyon, des centaines d'interventions terminées ne sont jamais facturées, et les bons arrivent tard.",
-   "preuve": "2026 : 2 291 dépannages, revisites et contrôles Lyon sans facture",
-   "gain_annuel_eur": 230000,
-   "calcul": "2 291 interventions × 200 € HT × 50 % prudent",
-   "levier": "Chiffre d'affaires",
-   "effort_jours": 10,
-   "sources": [
-    "Interventions sans facture (Lyon)",
-    "Note DAF oct. 2026",
-    "Factures Lyon (~200 € HT)"
-   ],
-   "utilisateur": "Assistante facturation Lyon",
-   "solution": {
-    "nom_agent": "Camille",
-    "role": "Assistante de facturation Lyon",
-    "canal": "chat",
-    "ce_quil_fait": [
-     "Détecte les interventions terminées sans facture",
-     "Vérifie le contrat avant de facturer",
-     "Prépare la facture dans EBP pour validation"
-    ]
-   }
-  },
-  {
-   "id": "relance-devis-contrats",
-   "titre": "Relancer devis et contrats échus",
-   "probleme": "Des devis restent sans réponse et des contrats échus ne sont jamais renouvelés.",
-   "preuve": "977 devis sans réponse ; 97 contrats échus en 2026",
-   "gain_annuel_eur": 150000,
-   "calcul": "2 % des devis sans réponse (12,4 M€) ×30 % marge ≈ 75 k€ ; 30 % des 306 k€ de contrats ≈ 85 k€ ; arrondi prudent",
-   "levier": "Chiffre d'affaires",
-   "effort_jours": 12,
-   "sources": [
-    "Devis sans réponse (Paris+Lyon)",
-    "Statuts contrats échus",
-    "Clients encore actifs : 1 150 machines"
-   ],
-   "utilisateur": "Directrice commerciale",
-   "solution": {
-    "nom_agent": "Hugo",
-    "role": "Assistant de relance commerciale",
-    "canal": "chat",
-    "ce_quil_fait": [
-     "Relance les devis sans réponse après 7 jours",
-     "Prépare le renouvellement des contrats échus",
-     "Alerte sur les équipements en retard de contrôle F-gas"
-    ]
-   }
-  },
-  {
-   "id": "recouvrement-auto",
-   "titre": "Relancer les impayés chaque jour",
-   "probleme": "Une seule personne relance, facture par facture, et les petits montants passent à la trappe.",
-   "preuve": "Encours 3,47 M€ ; DSO 50 jours ; relances « quand on a le temps »",
-   "gain_annuel_eur": 194000,
-   "calcul": "Gain de 5 jours de DSO : 14,15 M€ / 365 × 5",
+   "id": "relance-encours",
+   "titre": "Encaisser l'encours qui dort",
+   "probleme": "Une seule personne relance les factures, et jamais les petites.",
+   "preuve": "367 k€ impayés depuis plus de 6 mois, 2,2 relances par facture",
+   "gain_annuel_eur": 700000,
+   "calcul": "DSO ramené de 75 à 60 j × 16,98 M€ TTC ≈ 700 k€ de trésorerie, une fois",
    "levier": "Trésorerie",
-   "effort_jours": 8,
+   "effort_jours": 5,
+   "horizon": "Semaine 1",
+   "responsable": "Chargée de recouvrement",
    "sources": [
-    "Entretien · Chargée de recouvrement",
     "Note DAF oct. 2026",
-    "Comptes simplifiés 2026"
+    "Comptes simplifiés 2026",
+    "factures impayées",
+    "Entretien · Recouvrement"
    ],
    "utilisateur": "Chargée de recouvrement",
    "solution": {
-    "nom_agent": "Inès",
-    "role": "Assistante de recouvrement",
+    "nom_agent": "Margaux",
+    "role": "Agente de relance des impayés",
     "canal": "chat",
     "ce_quil_fait": [
-     "Prépare les relances de toutes les factures échues",
-     "Priorise par client et ancienneté",
-     "Retrouve le bon contact des chaînes"
+     "Relance chaque facture à J+5, J+30, J+45",
+     "Trouve le bon payeur dans chaque chaîne",
+     "Envoie les litiges « sous contrat » à l'humaine"
+    ]
+   }
+  },
+  {
+   "id": "facturation-lyon",
+   "titre": "Facturer chaque intervention terminée",
+   "probleme": "À Lyon, les bons papier se perdent et les interventions ne sont jamais facturées.",
+   "preuve": "2 252 interventions Lyon terminées et non facturées",
+   "gain_annuel_eur": 350000,
+   "calcul": "(2 252 Lyon + 309 Paris) ÷ 2 ans × 273 € de facture moyenne",
+   "levier": "Chiffre d'affaires",
+   "effort_jours": 10,
+   "horizon": "Semaine 1",
+   "responsable": "Directeur d'agence Lyon",
+   "sources": [
+    "interventions (Lyon)",
+    "factures impayées",
+    "Note DAF oct. 2026"
+   ],
+   "utilisateur": "Assistante ADV Lyon",
+   "solution": {
+    "nom_agent": "Camille",
+    "role": "Agente de facturation des interventions",
+    "canal": "chat",
+    "ce_quil_fait": [
+     "Rapproche chaque intervention terminée avec sa facture",
+     "Vérifie le contrat avant de préparer la facture",
+     "Prépare la facture le jour même dans EBP"
+    ]
+   }
+  },
+  {
+   "id": "renouvellement-contrats",
+   "titre": "Renouveler les contrats avant l'échéance",
+   "probleme": "Les contrats à reconduction expresse arrivent à échéance sans que personne ne relance.",
+   "preuve": "223 contrats non renouvelés, soit 306 k€ de chiffre perdu",
+   "gain_annuel_eur": 120000,
+   "calcul": "≈ 180 k€ perdus par an × 2/3 récupérés",
+   "levier": "Chiffre d'affaires",
+   "effort_jours": 5,
+   "horizon": "Mois 1",
+   "responsable": "Directrice commerciale",
+   "sources": [
+    "contrats par statut",
+    "Conditions contrats 2026"
+   ],
+   "utilisateur": "Directrice commerciale",
+   "solution": {
+    "nom_agent": "Inès",
+    "role": "Agente de renouvellement des contrats",
+    "canal": "chat",
+    "ce_quil_fait": [
+     "Liste les échéances à 90 jours",
+     "Envoie l'offre de renouvellement avec le bilan du parc",
+     "Passe les clients hésitants à la directrice commerciale"
     ]
    }
   }
  ],
- "at": "2026-12-19T13:20:36Z"
+ "resultat_actuel_eur": -660000,
+ "at": "2026-12-19T13:33:24.830Z"
 }

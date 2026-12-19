@@ -7,6 +7,7 @@ import { RULES } from "./agent";
 const pick = (id: string, gw: string) => (process.env.ANTHROPIC_API_KEY ? anthropic(id) : gw);
 export const SMART = pick("claude-sonnet-5-5", "anthropic/claude-sonnet-5.5");
 export const FAST = pick("claude-haiku-5-5", "anthropic/claude-haiku-5.5");
+export const GENIUS = pick("claude-opus-5-5", "anthropic/claude-opus-5.5");
 
 // ---------- types partagés avec l'interface
 export type Opportunity = {
@@ -19,8 +20,19 @@ export type Opportunity = {
   utilisateur: string;
   levier: string;
   effort_jours: number;
+  horizon: string;
+  responsable: string;
   sources: string[];
   solution: { nom_agent: string; role: string; canal: "voix" | "chat"; ce_quil_fait: string[] };
+};
+export type Diagnostic = {
+  these: string;
+  raisonnement: { idee: string; chiffre: string }[];
+  angles_morts: { qui: string; croyance: string; realite: string }[];
+  resultat_actuel_eur: number;
+  risques: string[];
+  items: Opportunity[];
+  at: string;
 };
 export type ToolDef = { nom: string; description: string; parametres: { nom: string; description: string; exemple: string }[]; sql: string };
 export type TestCase = { scenario: string; attendu: string; ok?: boolean; reponse?: string; verdict?: string };
@@ -43,7 +55,7 @@ export type FEvent =
   | { t: "phase"; phase: "discovery" | "build" | "test" | "ship" }
   | { t: "text"; delta: string }
   | { t: "step"; kind: string; label: string; detail?: string }
-  | { t: "proposals"; items: Opportunity[]; these: string }
+  | { t: "proposals"; diag: Diagnostic }
   | { t: "spec"; spec: Partial<AgentSpec> }
   | { t: "test"; index: number; test: TestCase }
   | { t: "shipped"; spec: AgentSpec }
@@ -124,6 +136,8 @@ const OppSchema = z.object({
   calcul: z.string().describe("Le calcul du gain en 15 mots maximum"),
   levier: z.enum(["Chiffre d'affaires", "Trésorerie", "Coûts", "Capacité"]),
   effort_jours: z.number().describe("Jours pour le mettre en place"),
+  horizon: z.enum(["Semaine 1", "Mois 1", "Trimestre 1"]).describe("Quand le lancer dans le plan à 90 jours"),
+  responsable: z.string().describe("Le responsable humain chez Brévane, 3 mots maximum, ex. « DAF », « Planificatrice Lyon »"),
   sources: z.array(z.string()).describe("2 à 4 sources courtes citées, ex. « Entretien · Présidente », « factures (Lyon) », « Note DAF oct. 2026 »"),
   utilisateur: z.string().describe("Qui l'utilise lundi matin, 4 mots maximum, ex. « Techniciens terrain »"),
   solution: z.object({
@@ -156,26 +170,42 @@ Style : texte brut, pas de markdown. Entre deux tours, une seule phrase de 12 mo
   await pipe(explore, emit);
   const findings = (await explore.text).trim();
 
-  // Étape 2 : synthèse en propositions (appel séparé, sortie structurée)
-  emit({ t: "step", kind: "build", label: "Je rédige les propositions pour validation" });
+  // Étape 2 : synthèse stratégique (Claude Opus, sortie structurée)
+  emit({ t: "step", kind: "think", label: "Je construis la thèse et le plan à 90 jours" });
   const r = await generateText({
-    model: SMART,
+    model: GENIUS,
     providerOptions: { anthropic: { thinking: { type: "disabled" } } },
-    instructions: `Tu es le FDE virtuel de Brévane : un dirigeant opérationnel qui raisonne en premiers principes et un ingénieur qui construit. À partir des résultats d'exploration ci-dessous, écris d'abord ta thèse (une phrase, 20 mots maximum, qui dit la vérité de fond sur l'entreprise), puis propose 4 agents IA à construire, classés par impact rapporté à l'effort. Sois extrêmement concis : chaque champ respecte sa limite de mots. Chaque agent est un « employé IA » concret pensé pour une vraie personne de Brévane (technicien qui ne parle pas anglais et utilise à peine un ordinateur, planificateur débordé, assistante de Lyon, recouvrement, accueil…). Pour les gens du terrain, l'agent est vocal et en français. Au moins une proposition doit servir directement les techniciens. Contraintes : pas d'embauche ni de licenciement, données existantes. Chiffres prudents, uniquement issus des résultats. Agents déjà en poste à ne pas reproposer : ${already.join(", ") || "aucun"}.`,
-    prompt: `Résultats de l'exploration :\n${notes.join("\n\n").slice(0, 60000)}\n\nConclusions de l'explorateur :\n${findings}`,
+    instructions: `Tu es Forge, l'opérateur IA autonome de Brévane : à la fois le meilleur dirigeant opérationnel et le meilleur forward deployed engineer du monde. Tu raisonnes en premiers principes, jamais par analogie. Tu vas droit à ce qui bouge le résultat.
+
+Méthode :
+- Repars de la mécanique économique de base : comment Brévane gagne de l'argent (une intervention réalisée, réglée du premier coup, facturée, encaissée ; des contrats renouvelés) et où chaque maillon casse.
+- Chiffre chaque maillon avec les résultats d'exploration. Pas un chiffre qui n'en vienne pas.
+- Trouve les angles morts : ce que les salariés croient (entretiens) et que les données contredisent.
+- Décide : 4 initiatives, chacune portée par un agent IA (un « employé IA ») et un responsable humain, classées par impact rapporté à l'effort, séquencées sur 90 jours. Au moins une sert directement les techniciens, avec un agent vocal.
+- Contraintes : pas d'embauche ni de licenciement, pas d'investissement > 10 k€, il faut +1 M€/an et de la trésorerie vite.
+
+Écriture : phrases très courtes, denses, sans jargon. Le résultat net actuel 2026 est de -660 000 € (comptes simplifiés). Agents déjà en poste à ne pas reproposer : ${already.join(", ") || "aucun"}.`,
+    prompt: `Résultats de l'exploration :\n${notes.join("\n\n").slice(0, 70000)}\n\nConclusions de l'explorateur :\n${findings}`,
     tools: {
-      proposer_opportunites: tool({
-        description: "Présente les opportunités à l'humain pour validation.",
-        inputSchema: z.object({ these: z.string(), opportunites: z.array(OppSchema).min(2).max(5) }),
+      presenter_plan: tool({
+        description: "Présente le diagnostic et le plan au dirigeant.",
+        inputSchema: z.object({
+          these: z.string().describe("La vérité de fond sur l'entreprise, une phrase de 20 mots maximum"),
+          raisonnement: z.array(z.object({ idee: z.string().describe("Un maillon du raisonnement en premiers principes, 18 mots maximum"), chiffre: z.string().describe("Le chiffre qui le prouve, 6 mots maximum, ex. « 66 % au 1er passage »") })).min(4).max(6),
+          angles_morts: z.array(z.object({ qui: z.string().describe("Rôle, 3 mots"), croyance: z.string().describe("Ce qu'il croit, citation courte"), realite: z.string().describe("Ce que montrent les données, 12 mots maximum") })).min(2).max(4),
+          risques: z.array(z.string().describe("12 mots maximum")).min(2).max(3),
+          opportunites: z.array(OppSchema).min(3).max(5),
+        }),
       }),
     },
-    toolChoice: { type: "tool", toolName: "proposer_opportunites" },
+    toolChoice: { type: "tool", toolName: "presenter_plan" },
   });
-  const call = r.toolCalls.find((c) => c.toolName === "proposer_opportunites");
-  const out = call?.input as { these?: string; opportunites?: Opportunity[] } | undefined;
-  const items = out?.opportunites;
-  if (items?.length) emit({ t: "proposals", items, these: out?.these || "" });
-  else emit({ t: "error", message: "Aucune proposition produite." });
+  const call = r.toolCalls.find((c) => c.toolName === "presenter_plan");
+  const out = call?.input as (Omit<Diagnostic, "items" | "at" | "resultat_actuel_eur"> & { opportunites?: Opportunity[] }) | undefined;
+  if (out?.opportunites?.length) {
+    const { opportunites, ...rest } = out;
+    emit({ t: "proposals", diag: { ...rest, items: opportunites, resultat_actuel_eur: -660000, at: new Date().toISOString() } });
+  } else emit({ t: "error", message: "Aucun plan produit." });
 }
 
 // ======================= RUNTIME (agents construits) =======================
