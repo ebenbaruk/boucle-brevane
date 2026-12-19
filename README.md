@@ -1,37 +1,147 @@
 # BOB · the AI Factory that builds your company
 
-> The bottleneck of AI transformation isn't AI. It's people: forward deployed engineers are rare and expensive. BOB replaces them, and works hand in hand with the CEO.
+> **One-line pitch:** Every company that wants AI waits months for forward deployed engineers it can't afford. **BOB is that engineer, as software**: it plugs into every tool, finds where the money leaks, proposes what to build, and once the CEO says yes, it assembles, tests, ships and maintains real software. Then it starts again.
+
+| Field | Details |
+|---|---|
+| **Team Name** | `[Team name]` |
+| **Builders (2)** | `[Teammate 1 · GitHub/LinkedIn]` · `[Teammate 2 · GitHub/LinkedIn]` |
+| **Live App (1-click, no login)** | **[boucle-brevane.vercel.app](https://boucle-brevane.vercel.app)** · CEO workspace: **[/app](https://boucle-brevane.vercel.app/app)** · technician app: **[/terrain](https://boucle-brevane.vercel.app/terrain)** |
+| **Demo Link** | `[Demo video link]` · screenshots below |
+| **AI Agent Orchestration Chart** | [Section 5](#5-how-we-built-it-with-ai-orchestration-chart) · also as an image: [`docs/ai-orchestration.svg`](docs/ai-orchestration.svg) |
+
+> **Judge 1-click access:** no login, no setup. Open the link, click **launch the demo**, then **Connect everything**.
+
+![BOB landing](docs/screenshots/01-landing.jpg)
+
+---
+
+## 1. The problem, and who BOB is for
+
+**The bottleneck of AI transformation isn't AI. It's people.** Forward deployed engineers are rare, cost €150k to €200k a year each, work on one project at a time, and leave with the knowledge. A 150-person SMB like Brévane will never hire them, and under court-supervised safeguard it isn't even allowed to hire anyone.
+
+**BOB is built for one person: the CEO.** Marion, CEO of Brévane Froid & Cuisine, needs to find about €1M a year before June 2027, with no hiring, no firing, and no capex above €10k. She doesn't need another dashboard. She needs an engineer who already read everything, tells her the truth, and builds the fix.
+
+**What BOB found in Brévane's data** (every number below comes from SQL run by the AI on the 20 raw exports):
+
+| What the team believes | What the data shows |
+|---|---|
+| Dispatcher: "we fix 9 breakdowns out of 10 on the first visit" | **66%**. 10,646 return visits for 31,589 breakdowns, the same rate in Paris and Lyon |
+| CFO: "our DSO is around 50 days" | **75 days**: €3.47M of receivables on €16.98M of sales incl. VAT |
+| CEO: "I'm sure we bill everything we do" | **2,252** completed Lyon jobs never billed, paper sheets lost on the way |
+| Warranty buyer: "we miss about half of the claims" | **69%**: 155 of 224 eligible parts never claimed |
+| Head of operations: "first-time fix around 80%" | **85%** of failures come from a part missing in the van, whose kit dates from 2019 |
+
+**Why current tools fail:** a dashboard shows the leak but fixes nothing. A chatbot answers questions but builds nothing. Consultants write a report and leave. Nobody connects Sage, EBP, Sellsy, Aircall, the inboxes and the paper sheets, and nobody ships the fix.
+
+---
+
+## 2. What we built: the loop
+
+BOB works hand in hand with the CEO, in a loop that never stops:
+
+```text
+  Discovery (BOB) → Propose (BOB) → DECIDE (CEO) → Build (BOB) → Test (BOB) → Production (BOB) → ↻
+```
+
+![The loop](docs/screenshots/02-the-loop.jpg)
+
+1. **Connect.** BOB plugs into the company's tools as they are: 10 sources, 310,637 rows, Paris and Lyon merged even though their systems never talked to each other.
+2. **Discover.** BOB explores the data with SQL, reads the 15 staff interviews and the 13 internal memos, then reasons from first principles like an operator: how the company makes money, where each link breaks, what people believe that the data contradicts.
+3. **Propose.** A thesis in one sentence, the reasoning chain with numbers, the blind spots, a profit bridge, a 90-day plan and the risks it watches. Every figure is sourced.
+4. **Decide.** The CEO approves what to build. Nothing ships without her yes, unless she turns on **Autopilot**, where BOB builds in order of impact per day of effort.
+5. **Build.** BOB doesn't write a chatbot. It **assembles real software from a library of pre-built, tested bricks** (connectors, demand forecasting, stock optimizer, priority scoring, follow-up engine, voice capture, field report, pricing and contracts, warranty detector, history test bench, quality judge, conversational agent) and tunes each brick's parameters for this company.
+6. **Test.** Every system is replayed on real history before it ships. If a test fails, BOB fixes and re-runs.
+7. **Production.** The system goes live, BOB monitors it, and the loop starts again with what it learned.
+
+**Three systems BOB built for Brévane, live in the demo:**
+
+| System | Bricks | Proven on history |
+|---|---|---|
+| **Predictive van kit** | ERP connector + demand forecasting + stock optimizer + history test bench | Predicts **61%** of the parts used on return visits, vs **9%** for the 2019 van kit. About **1,900 return visits avoidable per year**. This week's loading plan for 52 technicians stays under the court's **€10k** purchasing cap |
+| **Automated invoice follow-ups** | Sage + EBP connectors + priority scoring + follow-up engine + quality judge | **2,158** overdue invoices (**€1.77M**) queued by priority, **895 never chased before**, a draft ready for each level |
+| **Voice field app** (`/terrain`) | Voice capture + field report + pricing & contracts + warranty detector | The technician taps one button and talks in French. BOB writes the report and a receipt priced on the 2026 rate card and his contract. Billing the same day instead of 15 days later |
 
 | | |
 |---|---|
-| **Live app** (no login) | https://boucle-brevane.vercel.app (landing) · https://boucle-brevane.vercel.app/app (CEO workspace) · https://boucle-brevane.vercel.app/terrain (field app) |
-| **Demo** | _video link to add_ |
-| **Team** | _team name and members to add_ |
-| **Hackathon** | Kaoly Hackathon, Paris, 19 December 2026 (original brief: [`KAOLY-README.md`](./KAOLY-README.md)) |
+| ![Thesis](docs/screenshots/04-thesis.jpg) | ![Blind spots](docs/screenshots/05-blind-spots.jpg) |
+| ![Profit bridge](docs/screenshots/06-profit-bridge.jpg) | ![Predictive van kit](docs/screenshots/07-predictive-van-kit.jpg) |
 
-## The idea
+---
 
-BOB is software for the CEO, and only the CEO. It plugs into every tool the company uses, understands the business from first principles, proposes what to build, and lets the CEO decide. Then it **assembles real software from a library of pre-built, tested bricks**: predictive models, automations, field apps, agents. It tests them on history, ships them, and maintains them. Then the loop starts again.
+## 3. Live proof: test it in 60 seconds
 
-**The loop:** Discovery (BOB) → Propose (BOB) → **Decide (CEO)** → Build (BOB) → Test (BOB) → Production (BOB) → repeat.
+Open **[boucle-brevane.vercel.app](https://boucle-brevane.vercel.app)**, click **launch the demo**:
 
-Shown on Brévane Froid & Cuisine (Kaoly's synthetic dataset, a 150-person French refrigeration company in court-supervised safeguard):
+1. **Connect everything.** Watch the 10 sources light up with their real row counts (Sage 100: 31,663 invoices · Aircall: 93,113 calls · Outlook: 37,462 emails…).
+2. **Analyze the company** runs a fresh diagnosis live (about 2 minutes: BOB runs ~30 SQL queries, reads interviews, then writes the thesis and the plan). In a hurry? **See the latest diagnosis** shows the result of a real earlier run.
+3. In the 90-day plan, click **Approve · bob builds** on *The right part in the van*. In about 15 seconds BOB assembles 4 bricks, tunes them, runs 3 tests on real history and ships. Click **Open the system**.
+4. Open **[/terrain](https://boucle-brevane.vercel.app/terrain)** on a phone, pick a technician, tap the mic and speak French (or tap **Try an example**): the report and the priced receipt appear.
 
-1. **Connect**: 10 sources (Sage, EBP, Sellsy, Aircall, Outlook, Teams, field app, paper job sheets, Excel, documents), 310,000 rows, Paris and Lyon merged.
-2. **Understand**: SQL exploration by Claude Sonnet 5.5, then a structured synthesis: thesis, first-principles reasoning with numbers, blind spots (what staff believe vs what the data shows), profit bridge, 90-day plan, risks. Every figure is sourced.
-3. **Decide**: the CEO approves an initiative (or turns on Autopilot).
-4. **Build**: BOB picks the bricks and tunes them for the company (parameters written by the AI).
-5. **Operate**: tests on real history, then production.
+![Voice field app](docs/screenshots/08-voice-field-app.jpg)
 
-Three real systems:
+Nothing is hardcoded: every figure on screen is computed from Brévane's data by the AI or by the bricks, in real time.
 
-| System | Bricks | Result, tested on history |
+---
+
+## 4. Business value and the offer
+
+### For Brévane, now
+
+From **−€660k to about +€420k a year**, without hiring anyone: bill every job (+€350k), the right part in the van (+€490k of technician capacity), contract renewals (+€120k), the voice assistant (+€120k), plus **€700k of cash** freed by collecting overdue invoices. The 150 people stay; BOB removes the work that bleeds money.
+
+### What we charge
+
+We sell the outcome a team of forward deployed engineers would deliver, not their hours.
+
+| | Price | What's included |
 |---|---|---|
-| **Predictive van kit** | Connectors, demand forecasting, stock optimizer, history test bench | Predicts **61%** of the parts used on return visits, vs **9%** for the 2019 van kit; about 1,900 return visits avoidable per year; purchases under the court's €10k cap |
-| **Automated invoice follow-ups** | Sage + EBP connectors, priority scoring, follow-up engine, quality judge | 2,158 overdue invoices (€1.77M) queued, 895 never chased before, a draft per level |
-| **Voice field app** (`/terrain`) | Voice capture, field report, pricing & contracts, warranty detector | The technician speaks French; BOB writes the report and a receipt priced on the 2026 rate card and the contract, billable the same day |
+| **Diagnosis** | **Free**, in 48 hours | BOB connects to the tools and delivers the thesis, the blind spots and the leaks, in euros, with sources. The CEO sees the money before paying anything |
+| **BOB Factory** | **€15,000 / month** | All connectors, the CEO workspace, continuous diagnosis, up to 3 systems in production, testing, monitoring and maintenance by BOB |
+| **Extra system** | **€4,000 / month** per system in production | Each new system assembled from the bricks, tested on history, maintained |
+| **Performance fee** | **15% of measured gains**, first 12 months | Revenue recovered, cash collected, costs avoided, measured by BOB's own test bench, before vs after |
+| **Guarantee** | | If measured gains are below **3× what you paid** after 6 months, you stop paying |
 
-## How it works
+**For a company under safeguard like Brévane:** the first 90 days carry no fixed fee, only 25% of the cash BOB actually recovers. Then BOB Factory starts.
+
+**The math for Brévane:** about €180k a year for the Factory plus about €160k of performance fee on roughly €1.1M of gains, so about **€340k for €1.1M of impact and €700k of cash**. The alternative, a team of three forward deployed engineers, costs over €600k a year, takes months to hire, and guarantees nothing.
+
+### Beyond Brévane
+
+Europe has hundreds of thousands of 50 to 500-person companies running on Sage, EBP, Excel and paper. They all have the same leaks between the field, billing and cash. Every brick BOB builds for one company becomes a tested brick for the next: **the more companies BOB serves, the faster and cheaper each deployment gets**. That is how one AI Factory replaces thousands of engineers that will never be hired.
+
+---
+
+## 5. How we built it with AI (orchestration chart)
+
+![AI orchestration chart](docs/ai-orchestration.svg)
+
+```mermaid
+flowchart TD
+  H["2 builders<br/>product decisions, pitch, QA"] --> O["Claude Code · Claude Opus 5.5<br/>orchestrator"]
+  O --> R1["Sub-agent: read 15 interviews + 13 memos<br/>list of claims to verify"]
+  O --> R2["Python on the 20 raw exports<br/>leaks in euros, interviews vs data"]
+  R1 --> S["Synthesis: analysis page<br/>+ neutral brief for brainstorming"]
+  R2 --> S
+  S --> I["Idea: a virtual forward deployed engineer<br/>loop Discovery → Decide → Build → Test → Production"]
+  I --> E["ETL: 20 messy French exports → one SQLite base<br/>Paris + Lyon normalised"]
+  I --> B["App: Next.js 16 + AI SDK 7<br/>runtime models: Claude Sonnet 5.5 (discovery, tuning, field app)<br/>Claude Haiku 5.5 (agents, test judge)"]
+  I --> D["Parallel Opus sub-agents<br/>pixel-art landing · UX · English copy"]
+  E --> B
+  B --> Q["Verification: real end-to-end runs<br/>browser checks with Claude in Chrome<br/>production tests with curl"]
+  D --> Q
+  Q -- "bug found: Vercel 300s timeout, stale browser data" --> B
+  Q --> V["Deploy: Vercel + GitHub"]
+```
+
+**Key AI workflow choices:**
+- **Models and roles:** Claude Opus 5.5 orchestrated the build and wrote the design-heavy parts through sub-agents. At runtime, Claude Sonnet 5.5 explores the data and tunes the bricks, Claude Haiku 5.5 runs agents and judges the tests (fast and cheap).
+- **Orchestration:** research, data analysis, landing design and translation ran as parallel sub-agents while the main agent built the backend; the human team made every product call.
+- **Verification loop:** every claim on screen comes from SQL on the raw files. We checked the AI's numbers against our own Python analysis, replayed each brick on history, and tested every screen in a real browser. Two production bugs (Vercel's 300-second limit, stale browser data) were caught this way and fixed.
+
+---
+
+## 6. Architecture, APIs and credits
 
 ```mermaid
 flowchart LR
@@ -40,46 +150,40 @@ flowchart LR
     S2["Aircall · Outlook · Teams"] --> DB
     S3["Field app · paper sheets · Excel · docs"] --> DB[("Unified base<br/>Paris + Lyon")]
   end
-  DB --> E["Discovery<br/>Claude Sonnet 5.5 + SQL"]
-  E --> O["Thesis, first principles,<br/>blind spots, 90-day plan"]
+  DB --> E["Discovery<br/>Claude + SQL"]
+  E --> O["Thesis · first principles ·<br/>blind spots · 90-day plan"]
   O --> CEO{"The CEO decides<br/>(or Autopilot)"}
   CEO --> B["Assemble bricks<br/>tuned by the AI"]
-  subgraph Bricks["Brick library"]
-    L1["Forecasting"]
-    L2["Optimizer"]
-    L3["Follow-ups"]
-    L4["Voice + report"]
-    L5["Pricing"]
-    L6["Test bench"]
-  end
-  Bricks --> B
+  L["Brick library<br/>forecasting · optimizer · follow-ups ·<br/>voice · pricing · test bench"] --> B
   B --> T["Tests on history"]
   T -- fail --> B
-  T -- pass --> P["Production<br/>van kit · follow-ups · field app"]
+  T -- pass --> P["Production"]
   P -. learn and loop .-> E
 ```
 
-## How we built it with AI
+- **Hosting:** Vercel (Next.js 16, Node runtime, Fluid compute). The data lives in a read-only SQLite file (`web/data/brevane.db`) built by `web/scripts/build_db.py` from the raw exports in `data/`.
+- **AI:** Anthropic API (Claude Sonnet 5.5, Claude Haiku 5.5) through the Vercel AI SDK 7, with tool calling on SQL.
+- **Voice:** browser Web Speech API (French speech recognition), no extra service.
+- **Tool logos:** official site icons through Google's favicon service.
+- **Open source:** Next.js, React, Tailwind CSS, AI SDK, Zod. Fonts: Pixelify Sans and Space Grotesk (Google Fonts). Pixel art drawn in code for this project.
 
-```mermaid
-flowchart TD
-  A["Claude Code (Claude Opus 5.5)<br/>orchestrator"] --> R1["Sub-agent: read the 15 interviews<br/>and 13 memos, claims to verify"]
-  A --> R2["Python scripts: analysis of the 20 exports<br/>quantified leaks, interviews vs data"]
-  A --> D1["Opus design and UX sub-agents:<br/>pixel-art landing, English copy"]
-  D1 --> V
-  R1 --> S["Synthesis: analysis page<br/>+ neutral brief for brainstorming"]
-  R2 --> S
-  S --> I["Idea: a virtual forward deployed engineer"]
-  I --> C1["Code: Next.js 16 + AI SDK 7<br/>Claude Sonnet 5.5, Opus 5.5, Haiku 5.5"]
-  C1 --> Q["Local tests: real cycles<br/>diagnosis, build, tests, field app"]
-  Q --> V["Vercel deployment<br/>browser verification"]
-  V --> C1
-```
+### Repository map
 
-## Run locally
+| Path | What it is |
+|---|---|
+| `web/` | The app: landing (`/`), CEO workspace (`/app`), systems (`/app/systemes/*`), field app (`/terrain`), API routes (`/api/*`) |
+| `web/src/lib/factory.ts` | Discovery, synthesis, agent build and runtime |
+| `web/src/lib/systems.ts` | The brick library and the deterministic engines (forecasting, stock optimizer, follow-ups) |
+| `web/src/lib/forge.ts` | How BOB assembles, tunes and tests a system |
+| `web/src/lib/terrain.ts` | Voice field app: dictation → report → priced receipt |
+| `data/` | Kaoly's synthetic Brévane dataset (raw exports, memos, interviews) |
+| `kaoly-hackathon/` | The original hackathon brief, docs and templates |
+| `AGENTS.md` | Guide for coding agents working on this repo |
+
+### Run locally
 
 ```bash
-python3 -I web/scripts/build_db.py data web/data/brevane.db   # database already in the repo
+python3 -I web/scripts/build_db.py data web/data/brevane.db   # optional: the database is already committed
 cd web && npm install
 echo "ANTHROPIC_API_KEY=..." > .env.local
 npm run dev
@@ -87,9 +191,9 @@ npm run dev
 
 ## Honesty notes
 
-- All data is synthetic (provided by Kaoly).
-- Every figure shown comes from queries run by the AI on that data. Gains are cautious estimates.
-- The diagnosis shown under "See the latest diagnosis" comes from a real BOB run on 19 December 2026 (translated to English); "Analyze the company" runs a fresh one live (about 2 minutes).
-- Bricks are deterministic modules written during the hackathon (`web/src/lib/systems.ts`); the AI picks and tunes them, then tests run on the real data.
-- Tool connection reads the provided exports; Salesforce, SAP, Slack and HubSpot tiles are greyed out because Brévane doesn't use them.
-- Actions taken by agents are recorded in the app's activity log, not yet pushed into Sage or EBP.
+- All data is synthetic, provided by Kaoly. Never contact anyone in it.
+- Every number shown comes from queries on that data. Gains are cautious estimates; the pricing above is our proposal.
+- **See the latest diagnosis** shows a real earlier BOB run (19 December 2026, translated to English). **Analyze the company** runs a new one live.
+- The bricks are deterministic modules written during the hackathon. The AI chooses and tunes them; the tests run on the real data.
+- Connection reads the provided exports. Salesforce, SAP, Slack and HubSpot are greyed out because Brévane doesn't use them.
+- Actions are recorded in the app's activity log; pushing them into Sage or EBP is the next brick.

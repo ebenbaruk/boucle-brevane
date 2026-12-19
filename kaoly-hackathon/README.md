@@ -1,3 +1,5 @@
+> **Note:** this folder holds the original Kaoly hackathon brief, moved here to keep the repository root for our project. The dataset itself is in [`../data/`](../data/). Our submission is described in the [root README](../README.md).
+
 # Kaoly Hackathon — Paris 2026
 
 > **⭐ Star this repo & clone it right now to get started:**

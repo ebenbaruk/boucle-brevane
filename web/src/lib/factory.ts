@@ -2,7 +2,7 @@ import { streamText, generateText, tool, isStepCount, type ModelMessage } from "
 import { anthropic } from "@ai-sdk/anthropic";
 import { z } from "zod";
 import { runSql, runSqlParams, schemaText } from "./db";
-import { RULES } from "./agent";
+import { RULES } from "./rules";
 
 const pick = (id: string, gw: string) => (process.env.ANTHROPIC_API_KEY ? anthropic(id) : gw);
 export const SMART = pick("claude-sonnet-5-5", "anthropic/claude-sonnet-5.5");
