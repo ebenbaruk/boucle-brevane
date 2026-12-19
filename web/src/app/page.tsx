@@ -3,27 +3,29 @@
 import { useEffect, useRef, useState } from "react";
 import type { AgentSpec, Opportunity, FEvent, TestCase, Action } from "@/lib/factory";
 import { streamEvents, load, save, eur } from "@/lib/client";
-import seed from "@/data/seed-agents.json";
+import seedAgents from "@/data/seed-agents.json";
+import seedDiag from "@/data/seed-diagnostic.json";
 import { AgentConsole } from "./console";
+import { Avatar } from "./ui";
 
-type Tab = "usine" | "equipe" | "journal";
+type Tab = "diagnostic" | "equipe" | "journal";
 type Feed = { id: number; kind: string; label: string; detail?: string };
 type Stage = "discovery" | "validation" | "build" | "test" | "ship";
+type Diag = { these: string; items: Opportunity[]; at: string };
 export type JournalItem = { at: string; agent: string; action: Action };
 
-const STAGES: { id: Stage; label: string; sub: string }[] = [
-  { id: "discovery", label: "Discovery", sub: "Comprend l'entreprise" },
-  { id: "validation", label: "Validation", sub: "Un humain choisit" },
-  { id: "build", label: "Build", sub: "Construit l'agent" },
-  { id: "test", label: "Test", sub: "Sur de vrais cas" },
-  { id: "ship", label: "Ship", sub: "L'agent prend son poste" },
+const STAGES: { id: Stage; n: string; label: string }[] = [
+  { id: "discovery", n: "01", label: "Diagnostic" },
+  { id: "validation", n: "02", label: "Validation" },
+  { id: "build", n: "03", label: "Build" },
+  { id: "test", n: "04", label: "Tests" },
+  { id: "ship", n: "05", label: "En poste" },
 ];
-const K = { opp: "fde.opps.v2", agents: "fde.agents.v2", journal: "fde.journal.v2" };
-const SEED = seed as unknown as AgentSpec[];
+const K = { diag: "forge.diag.v3", agents: "forge.agents.v3", journal: "forge.journal.v3" };
 
 export default function Home() {
-  const [tab, setTab] = useState<Tab>("usine");
-  const [opps, setOpps] = useState<Opportunity[]>([]);
+  const [tab, setTab] = useState<Tab>("diagnostic");
+  const [diag, setDiag] = useState<Diag | null>(null);
   const [agents, setAgents] = useState<AgentSpec[]>([]);
   const [journal, setJournal] = useState<JournalItem[]>([]);
   const [stage, setStage] = useState<Stage | null>(null);
@@ -34,35 +36,37 @@ export default function Home() {
   const [tests, setTests] = useState<TestCase[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<AgentSpec | null>(null);
+  const [showLog, setShowLog] = useState(false);
   const idRef = useRef(0);
-  const feedEnd = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- lecture du stockage local au montage */
-    setOpps(load(K.opp, []));
-    setAgents(load<AgentSpec[]>(K.agents, SEED));
+    setDiag(load<Diag | null>(K.diag, seedDiag as unknown as Diag));
+    setAgents(load<AgentSpec[]>(K.agents, seedAgents as unknown as AgentSpec[]));
     setJournal(load(K.journal, []));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
-  useEffect(() => { feedEnd.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [feed]);
 
-  const push = (f: Omit<Feed, "id">) => setFeed((x) => [...x.slice(-60), { ...f, id: ++idRef.current }]);
+  const push = (f: Omit<Feed, "id">) => setFeed((x) => [...x.slice(-80), { ...f, id: ++idRef.current }]);
   const impact = agents.reduce((s, a) => s + (a.opportunite?.gain_annuel_eur || 0), 0);
+  const queries = feed.filter((f) => f.kind === "sql").length;
+  const docs = feed.filter((f) => f.kind === "doc").length;
+  const last = [...feed].reverse().find((f) => f.kind !== "cycle");
 
   function handler() {
     let text = "";
-    const flush = () => { if (text.trim()) push({ kind: "say", label: text.trim() }); text = ""; };
+    const flush = () => { if (text.trim()) push({ kind: "say", label: text.trim().replace(/\*\*|`|^#+\s/gm, "") }); text = ""; };
     const on = (e: FEvent) => {
       if (e.t === "text") { text += e.delta; return; }
       flush();
-      if (e.t === "phase") setStage(e.phase === "discovery" ? "discovery" : e.phase);
+      if (e.t === "phase") setStage(e.phase);
       if (e.t === "step") push({ kind: e.kind, label: e.label, detail: e.detail });
-      if (e.t === "proposals") { setOpps(e.items); save(K.opp, e.items); setStage("validation"); }
+      if (e.t === "proposals") { const d = { these: e.these, items: e.items, at: new Date().toISOString() }; setDiag(d); save(K.diag, d); setStage("validation"); }
       if (e.t === "spec") setDraft((d) => ({ ...d, ...e.spec }));
       if (e.t === "test") setTests((t) => { const n = [...t]; n[e.index] = e.test; return n; });
       if (e.t === "shipped") {
         setAgents((a) => { const n = [...a, e.spec]; save(K.agents, n); return n; });
-        push({ kind: "ship", label: `${e.spec.prenom} a pris son poste : ${e.spec.titre}` });
+        setStage("ship");
       }
       if (e.t === "error") setError(e.message);
     };
@@ -70,20 +74,19 @@ export default function Home() {
   }
 
   async function runDiscovery() {
-    setBusy("discover"); setError(null); setFeed([]); setStage("discovery"); setOpps([]); setBuilding(null);
-    push({ kind: "cycle", label: "Discovery" });
+    setBusy("discover"); setError(null); setFeed([]); setStage("discovery"); setBuilding(null);
     const h = handler();
     try { await streamEvents("/api/discover", { already: agents.map((a) => a.titre) }, h.on); } catch (e) { setError((e as Error).message); }
     h.flush(); setBusy(null);
   }
 
   async function runBuild(o: Opportunity) {
-    setBusy("build"); setError(null); setBuilding(o); setDraft({}); setTests([]); setStage("build");
-    push({ kind: "cycle", label: `Validé par un humain · construction de « ${o.solution.nom_agent} »` });
+    setBusy("build"); setError(null); setBuilding(o); setDraft({}); setTests([]); setFeed([]); setStage("build");
+    window.scrollTo({ top: 0, behavior: "smooth" });
     const h = handler();
     try { await streamEvents("/api/build", { opportunity: o }, h.on); } catch (e) { setError((e as Error).message); }
     h.flush(); setBusy(null);
-    setOpps((x) => { const n = x.filter((y) => y.id !== o.id); save(K.opp, n); return n; });
+    setDiag((d) => { if (!d) return d; const n = { ...d, items: d.items.filter((y) => y.id !== o.id) }; save(K.diag, n); return n; });
   }
 
   function addJournal(agent: string, action: Action) {
@@ -91,196 +94,220 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-24 pt-6 sm:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <div className="grid h-7 w-7 place-items-center rounded-[9px] bg-fg text-[13px] font-semibold text-white">F</div>
-          <span className="text-[17px] font-semibold tracking-tight">FDE</span>
-          <span className="hidden text-[13px] text-muted sm:inline">· l&apos;ingénieur IA de Brévane Froid &amp; Cuisine</span>
-        </div>
-        <nav className="flex rounded-full bg-[#ececf0] p-1 text-[13px] font-medium">
-          {([["usine", "Usine"], ["equipe", `Équipe IA · ${agents.length}`], ["journal", "Journal"]] as [Tab, string][]).map(([id, l]) => (
-            <button key={id} onClick={() => setTab(id)} className={`rounded-full px-4 py-1.5 transition ${tab === id ? "bg-white shadow-sm" : "text-muted"}`}>{l}</button>
-          ))}
-        </nav>
-      </header>
-
-      {tab === "usine" && (
-        <>
-          <section className="mt-14 text-center">
-            <p className="text-[15px] font-medium text-muted">Il trouve les problèmes. Vous validez. Il construit les agents.</p>
-            <h1 className="mx-auto mt-3 max-w-3xl text-[44px] font-semibold leading-[1.05] tracking-tight sm:text-[64px]">L&apos;usine à logiciels qui grandit avec l&apos;entreprise.</h1>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-8">
-              <Kpi v={String(agents.length)} l="employés IA en poste" />
-              <Kpi v={eur(impact)} l="d'impact estimé par an" />
-              <Kpi v={String(journal.length)} l="actions faites" />
-            </div>
-            <button onClick={runDiscovery} disabled={!!busy} className="mt-9 rounded-full bg-accent px-7 py-3 text-[15px] font-medium text-white transition hover:brightness-110 disabled:opacity-40">
-              {busy === "discover" ? "Analyse en cours…" : opps.length ? "Relancer l'analyse" : "Analyser l'entreprise"}
-            </button>
-          </section>
-
-          <section className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {STAGES.map((s, i) => {
-              const active = stage === s.id;
-              return (
-                <div key={s.id} className={`rounded-2xl border bg-card px-4 py-3.5 transition ${active ? "border-accent shadow-[0_8px_30px_rgba(0,113,227,0.12)]" : "border-line"}`}>
-                  <div className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${active ? "bg-accent pulse" : "bg-line"}`} /><span className="text-[11px] font-medium text-muted">0{i + 1}</span></div>
-                  <p className="mt-1.5 text-[16px] font-semibold tracking-tight">{s.label}</p>
-                  <p className="text-[12px] text-muted">{s.sub}</p>
-                </div>
-              );
-            })}
-          </section>
-
-          {(feed.length > 0 || busy) && (
-            <section className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
-              <div className="rounded-3xl border border-line bg-card p-6">
-                <h2 className="text-[17px] font-semibold tracking-tight">En direct</h2>
-                <div className="mt-3 max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
-                  {feed.map((f) => <FeedRow key={f.id} f={f} />)}
-                  {busy && <p className="text-[13px] text-muted">…</p>}
-                  <div ref={feedEnd} />
-                </div>
-                {error && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-700">Erreur : {error}</p>}
-              </div>
-              {building ? <BuildPanel o={building} draft={draft} tests={tests} /> : <DiscoveryHint />}
-            </section>
-          )}
-
-          {opps.length > 0 && (
-            <section className="mt-14">
-              <h2 className="text-[28px] font-semibold tracking-tight">À valider</h2>
-              <p className="text-[15px] text-muted">Ce que le FDE propose de construire. Rien ne se fait sans votre accord.</p>
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-                {opps.map((o) => <OppCard key={o.id} o={o} disabled={!!busy} onGo={() => runBuild(o)} />)}
-              </div>
-            </section>
-          )}
-        </>
-      )}
-
-      {tab === "equipe" && (
-        <section className="mt-12">
-          <h2 className="text-[34px] font-semibold tracking-tight">Équipe IA</h2>
-          <p className="text-[15px] text-muted">Chaque agent a été construit et testé par le FDE sur les données de Brévane. Cliquez pour lui parler.</p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {agents.map((a) => (
-              <button key={a.id} onClick={() => setOpen(a)} className="rise rounded-3xl border border-line bg-card p-6 text-left transition hover:shadow-[0_12px_40px_rgba(0,0,0,0.06)]">
-                <div className="flex items-center gap-3">
-                  <div className="grid h-11 w-11 place-items-center rounded-full bg-[#f0f0f5] text-[17px] font-semibold">{a.prenom?.[0]}</div>
-                  <div><p className="text-[17px] font-semibold leading-tight">{a.prenom}</p><p className="text-[13px] text-muted">{a.titre}</p></div>
-                </div>
-                <p className="mt-4 text-[14px] leading-relaxed">{a.opportunite?.solution.role}</p>
-                <div className="mt-5 flex flex-wrap gap-2 text-[12px]">
-                  <span className="rounded-full bg-[#e9f6ee] px-2.5 py-1 font-medium text-ok">En poste</span>
-                  <span className="rounded-full bg-[#f5f5f7] px-2.5 py-1 text-muted">{a.canal === "voix" ? "Vocal" : "Chat"}</span>
-                  <span className="rounded-full bg-[#f5f5f7] px-2.5 py-1 text-muted">Tests {a.tests.filter((t) => t.ok).length}/{a.tests.length}</span>
-                  <span className="rounded-full bg-[#f5f5f7] px-2.5 py-1 text-muted">{a.outils.length} outils</span>
-                </div>
+    <div className="min-h-screen">
+      <nav className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
+          <div className="flex items-center gap-3">
+            <Logo />
+            <span className="text-[16px] font-semibold tracking-tight">Forge</span>
+            <span className="hidden rounded-full border border-line px-2.5 py-0.5 text-[12px] text-muted sm:inline">Brévane Froid &amp; Cuisine</span>
+          </div>
+          <div className="flex gap-1 text-[13px]">
+            {([["diagnostic", "Diagnostic"], ["equipe", `Équipe IA`], ["journal", "Journal"]] as [Tab, string][]).map(([id, l]) => (
+              <button key={id} onClick={() => setTab(id)} className={`rounded-full px-3.5 py-1.5 transition ${tab === id ? "bg-fg text-white" : "text-muted hover:text-fg"}`}>
+                {l}{id === "equipe" && <span className="ml-1.5 opacity-60">{agents.length}</span>}
               </button>
             ))}
-            {agents.length === 0 && <p className="text-muted">Aucun agent pour l&apos;instant : lancez l&apos;analyse dans l&apos;Usine.</p>}
           </div>
-        </section>
-      )}
+        </div>
+      </nav>
 
-      {tab === "journal" && (
-        <section className="mt-12">
-          <h2 className="text-[34px] font-semibold tracking-tight">Journal</h2>
-          <p className="text-[15px] text-muted">Tout ce que les agents ont fait pour les équipes.</p>
-          <div className="mt-6 divide-y divide-line rounded-3xl border border-line bg-card">
-            {journal.length === 0 && <p className="p-6 text-muted">Rien encore. Parlez à un agent dans l&apos;Équipe IA.</p>}
-            {journal.map((j, i) => (
-              <div key={i} className="flex items-start gap-4 p-5">
-                <span className="mt-0.5 rounded-full bg-[#f0f7ff] px-2.5 py-1 text-[11px] font-medium text-accent">{j.action.type}</span>
-                <div className="flex-1"><p className="text-[15px] font-medium">{j.action.titre}</p><p className="text-[13px] text-muted">{j.action.details}</p></div>
-                <div className="text-right text-[12px] text-muted"><p>{j.agent}</p><p>{new Date(j.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</p>{j.action.montant_eur ? <p className="font-medium text-fg">{eur(j.action.montant_eur)}</p> : null}</div>
+      <main className="mx-auto max-w-6xl px-5 pb-28 sm:px-8">
+        {tab === "diagnostic" && (
+          <>
+            <section className="pt-20 text-center">
+              <h1 className="mx-auto max-w-4xl text-[46px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[76px]">
+                L&apos;ingénieur IA<br /><span className="text-muted">qui reconstruit votre entreprise.</span>
+              </h1>
+              <p className="mx-auto mt-6 max-w-xl text-[19px] leading-snug text-muted">Il trouve ce qui coûte. Vous validez. Il construit l&apos;agent.</p>
+              <div className="mt-9 flex justify-center gap-3">
+                <button onClick={runDiscovery} disabled={!!busy} className="rounded-full bg-fg px-6 py-3 text-[15px] font-medium text-white transition hover:opacity-85 disabled:opacity-30">
+                  {busy === "discover" ? "Diagnostic en cours…" : "Lancer le diagnostic"}
+                </button>
+                <button onClick={() => setTab("equipe")} className="rounded-full border border-line bg-card px-6 py-3 text-[15px] font-medium transition hover:border-fg/30">Voir l&apos;équipe IA</button>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+            </section>
+
+            <section className="mx-auto mt-16 grid max-w-3xl grid-cols-3 divide-x divide-line rounded-3xl border border-line bg-card py-6 text-center">
+              <Kpi v={eur(impact)} l="d'impact par an" />
+              <Kpi v={String(agents.length)} l="agents en poste" />
+              <Kpi v={String(journal.length)} l="actions faites" />
+            </section>
+
+            <section className="mt-16 flex items-center justify-center gap-1 overflow-x-auto text-[13px]">
+              {STAGES.map((s, i) => {
+                const idx = STAGES.findIndex((x) => x.id === stage);
+                const state = stage === s.id ? "on" : idx > i ? "done" : "off";
+                return (
+                  <div key={s.id} className="flex items-center gap-1">
+                    <div className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 transition ${state === "on" ? "bg-accent text-white" : state === "done" ? "text-fg" : "text-muted"}`}>
+                      <span className={`font-mono text-[11px] ${state === "on" ? "opacity-80" : "opacity-50"}`}>{s.n}</span>{s.label}
+                    </div>
+                    {i < STAGES.length - 1 && <span className="h-px w-5 bg-line" />}
+                  </div>
+                );
+              })}
+            </section>
+
+            {(busy || feed.length > 0) && (
+              <section className="mx-auto mt-8 max-w-3xl">
+                <div className="flex items-center gap-4 rounded-2xl border border-line bg-card px-5 py-4">
+                  {busy ? <Spinner /> : <span className="text-ok">✓</span>}
+                  <p className="flex-1 truncate text-[14px]">{last?.label || "Démarrage…"}</p>
+                  <span className="hidden font-mono text-[11px] text-muted sm:inline">{queries} requêtes · {docs} docs</span>
+                  <button onClick={() => setShowLog(!showLog)} className="text-[12px] text-accent">{showLog ? "Masquer" : "Détails"}</button>
+                </div>
+                {showLog && <Log feed={feed} />}
+                {error && <p className="mt-3 rounded-xl bg-red-50 px-4 py-2 text-[13px] text-red-700">{error}</p>}
+              </section>
+            )}
+
+            {building && <BuildCard o={building} draft={draft} tests={tests} done={stage === "ship" && !busy} onMeet={() => { const a = agents[agents.length - 1]; if (a) setOpen(a); }} />}
+
+            {diag && diag.items.length > 0 && (
+              <section className="mt-20">
+                <p className="text-center font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Diagnostic · {new Date(diag.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} {new Date(diag.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</p>
+                {diag.these && <h2 className="mx-auto mt-4 max-w-3xl text-center text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[36px]">« {diag.these} »</h2>}
+                <div className="mx-auto mt-12 max-w-4xl divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card">
+                  {diag.items.map((o, i) => <OppRow key={o.id} o={o} i={i} disabled={!!busy} onGo={() => runBuild(o)} />)}
+                </div>
+                <p className="mt-4 text-center text-[12px] text-muted">Rien n&apos;est construit sans votre validation.</p>
+              </section>
+            )}
+          </>
+        )}
+
+        {tab === "equipe" && (
+          <section className="pt-16">
+            <h1 className="text-[44px] font-semibold tracking-[-0.03em]">Équipe IA</h1>
+            <p className="mt-1 text-[17px] text-muted">Construits et testés par Forge. Cliquez pour leur parler.</p>
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {agents.map((a) => (
+                <button key={a.id} onClick={() => setOpen(a)} className="rise group rounded-3xl border border-line bg-card p-6 text-left transition hover:-translate-y-0.5 hover:shadow-[0_16px_50px_rgba(0,0,0,0.07)]">
+                  <div className="flex items-center justify-between">
+                    <Avatar name={a.prenom} />
+                    <span className="flex items-center gap-1.5 text-[12px] text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok" />En poste</span>
+                  </div>
+                  <p className="mt-5 text-[20px] font-semibold tracking-tight">{a.prenom}</p>
+                  <p className="text-[14px] text-muted">{a.titre}</p>
+                  <div className="mt-6 flex items-end justify-between">
+                    <div><p className="text-[17px] font-semibold tabular-nums">{eur(a.opportunite?.gain_annuel_eur || 0)}</p><p className="text-[11px] text-muted">par an</p></div>
+                    <span className="rounded-full bg-[#f5f5f7] px-3 py-1.5 text-[12px] font-medium transition group-hover:bg-fg group-hover:text-white">{a.canal === "voix" ? "🎙 Parler" : "Écrire"}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {tab === "journal" && (
+          <section className="pt-16">
+            <h1 className="text-[44px] font-semibold tracking-[-0.03em]">Journal</h1>
+            <p className="mt-1 text-[17px] text-muted">Ce que les agents ont fait.</p>
+            <div className="mt-10 divide-y divide-line rounded-3xl border border-line bg-card">
+              {journal.length === 0 && <p className="p-8 text-center text-muted">Rien encore.</p>}
+              {journal.map((j, i) => (
+                <div key={i} className="flex items-center gap-4 px-6 py-4">
+                  <Avatar name={j.agent} small />
+                  <div className="min-w-0 flex-1"><p className="truncate text-[15px] font-medium">{j.action.titre}</p><p className="truncate text-[13px] text-muted">{j.action.details}</p></div>
+                  <span className="rounded-full bg-[#f5f5f7] px-2.5 py-1 text-[11px] text-muted">{j.action.type}</span>
+                  <span className="w-12 text-right font-mono text-[11px] text-muted">{new Date(j.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
 
       {open && <AgentConsole spec={open} onClose={() => setOpen(null)} onAction={(a) => addJournal(open.prenom, a)} />}
-
-      <footer className="mt-20 text-center text-[12px] text-muted">Données 100 % fictives fournies par Kaoly. Chaque chiffre vient d&apos;une requête exécutée par l&apos;IA sur ces données.</footer>
-    </main>
-  );
-}
-
-function Kpi({ v, l }: { v: string; l: string }) {
-  return <div><p className="text-[28px] font-semibold tracking-tight tabular-nums">{v}</p><p className="text-[12px] text-muted">{l}</p></div>;
-}
-
-function DiscoveryHint() {
-  return (
-    <div className="rounded-3xl border border-line bg-card p-6">
-      <h3 className="text-[17px] font-semibold tracking-tight">Ce qu&apos;il regarde</h3>
-      <p className="mt-2 text-[14px] leading-relaxed text-muted">Les 20 exports de Brévane, Paris et Lyon réunis : 54 000 interventions, 93 000 appels, 37 000 mails, les factures, le stock des camions, les contrats, et les 15 entretiens des salariés.</p>
+      <footer className="pb-10 text-center text-[11px] text-muted">Données fictives fournies par Kaoly · chaque chiffre vient d&apos;une requête exécutée par l&apos;IA</footer>
     </div>
   );
 }
 
-function BuildPanel({ o, draft, tests }: { o: Opportunity; draft: Partial<AgentSpec>; tests: TestCase[] }) {
+function Logo() {
+  return <div className="grid h-7 w-7 place-items-center rounded-lg bg-fg"><div className="h-2.5 w-2.5 rotate-45 rounded-[3px] border-2 border-white" /></div>;
+}
+function Kpi({ v, l }: { v: string; l: string }) {
+  return <div className="px-2"><p className="text-[26px] font-semibold tracking-tight tabular-nums sm:text-[32px]">{v}</p><p className="text-[12px] text-muted">{l}</p></div>;
+}
+function Spinner() {
+  return <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-line border-t-accent" />;
+}
+
+function Log({ feed }: { feed: Feed[] }) {
   return (
-    <div className="rounded-3xl border border-line bg-card p-6">
-      <p className="text-[12px] font-medium uppercase tracking-wide text-muted">En construction</p>
-      <h3 className="mt-1 text-[19px] font-semibold tracking-tight">{draft.prenom ? `${draft.prenom}, ${draft.titre}` : o.solution.nom_agent}</h3>
-      <p className="mt-1 text-[13px] text-muted">Pour : {o.utilisateur} · {o.solution.canal === "voix" ? "vocal" : "chat"}</p>
-      <p className="mt-4 text-[12px] font-medium text-muted">Outils branchés sur les données</p>
-      <ul className="mt-1.5 space-y-1 text-[13px]">
-        {(draft.outils || []).map((t) => <li key={t.nom} className="rise flex gap-2"><span className="text-ok">●</span>{t.description}</li>)}
-        {!draft.outils?.length && <li className="text-muted">…</li>}
-      </ul>
-      {draft.message_accueil && (<><p className="mt-4 text-[12px] font-medium text-muted">Première phrase</p><p className="rise mt-1 rounded-2xl bg-[#f5f5f7] px-3 py-2 text-[13px]">{draft.message_accueil}</p></>)}
-      {tests.length > 0 && (
-        <>
-          <p className="mt-4 text-[12px] font-medium text-muted">Tests</p>
-          <ul className="mt-1.5 space-y-2 text-[13px]">
-            {tests.map((t, i) => t && (
-              <li key={i} className="rise flex gap-2"><span className={t.ok === undefined ? "text-muted" : t.ok ? "text-ok" : "text-red-600"}>{t.ok === undefined ? "○" : t.ok ? "✓" : "✕"}</span><span>{t.scenario}</span></li>
-            ))}
-          </ul>
-        </>
+    <div className="mt-2 max-h-80 space-y-1.5 overflow-y-auto rounded-2xl border border-line bg-card p-4">
+      {feed.map((f) => (
+        <details key={f.id} className="text-[13px]">
+          <summary className={`cursor-pointer list-none ${f.kind === "say" ? "text-fg" : "text-muted"}`}><span className="mr-2 font-mono text-[10px] uppercase opacity-60">{f.kind}</span>{f.label}</summary>
+          {f.detail && <pre className="mt-1 overflow-x-auto rounded-lg bg-[#1d1d1f] p-3 font-mono text-[11px] text-[#e8e8ed]">{f.detail}</pre>}
+        </details>
+      ))}
+    </div>
+  );
+}
+
+function OppRow({ o, i, onGo, disabled }: { o: Opportunity; i: number; onGo: () => void; disabled: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rise px-6 py-6 sm:px-8">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <span className="font-mono text-[12px] text-muted">0{i + 1}</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-[19px] font-semibold tracking-tight">{o.titre}</h3>
+            {o.levier && <span className="rounded-full bg-[#f0f7ff] px-2 py-0.5 text-[11px] font-medium text-accent">{o.levier}</span>}
+          </div>
+          <p className="mt-1 text-[14px] text-muted">{o.probleme}</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Avatar name={o.solution.nom_agent} small />
+          <div className="w-44"><p className="text-[14px] font-medium leading-tight">{o.solution.nom_agent.split(",")[0]}</p><p className="truncate text-[12px] text-muted">{o.solution.role}</p></div>
+        </div>
+        <div className="w-28 text-right"><p className="text-[20px] font-semibold tabular-nums">{eur(o.gain_annuel_eur)}</p><p className="text-[11px] text-muted">par an{o.effort_jours ? ` · ${o.effort_jours} j` : ""}</p></div>
+        <button onClick={onGo} disabled={disabled} className="rounded-full bg-fg px-4 py-2 text-[13px] font-medium text-white transition hover:opacity-85 disabled:opacity-25">Construire</button>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 pl-0 sm:pl-[42px]">
+        {(o.sources || []).map((s, j) => <span key={j} className="rounded-md border border-line px-2 py-0.5 font-mono text-[10.5px] text-muted">{s}</span>)}
+        <button onClick={() => setOpen(!open)} className="ml-1 text-[12px] text-accent">{open ? "Moins" : "Pourquoi"}</button>
+      </div>
+      {open && (
+        <div className="mt-3 grid gap-3 text-[13px] sm:grid-cols-3 sm:pl-[42px]">
+          <p><span className="text-muted">Preuve · </span>{o.preuve}</p>
+          <p><span className="text-muted">Calcul · </span>{o.calcul}</p>
+          <p><span className="text-muted">Pour · </span>{o.utilisateur}. {o.solution.ce_quil_fait.join(" · ")}</p>
+        </div>
       )}
     </div>
   );
 }
 
-function OppCard({ o, onGo, disabled }: { o: Opportunity; onGo: () => void; disabled: boolean }) {
+function BuildCard({ o, draft, tests, done, onMeet }: { o: Opportunity; draft: Partial<AgentSpec>; tests: TestCase[]; done: boolean; onMeet: () => void }) {
+  const passed = tests.filter((t) => t?.ok).length;
+  const steps = [
+    { l: "Outils branchés sur les données", ok: (draft.outils?.length || 0) > 0, v: draft.outils?.length ? `${draft.outils.length}` : "" },
+    { l: "Consignes écrites", ok: !!draft.prenom, v: "" },
+    { l: "Tests sur de vrais cas", ok: tests.length > 0 && passed === tests.length, v: tests.length ? `${passed}/${tests.length}` : "" },
+    { l: "En poste", ok: done, v: "" },
+  ];
+  const name = draft.prenom || o.solution.nom_agent.split(",")[0];
   return (
-    <article className="rise flex flex-col rounded-3xl border border-line bg-card p-6">
-      <div className="flex items-start justify-between gap-4">
-        <h3 className="text-[19px] font-semibold leading-tight tracking-tight">{o.titre}</h3>
-        <span className="shrink-0 text-[17px] font-semibold tabular-nums">{eur(o.gain_annuel_eur)}<span className="text-[12px] font-normal text-muted"> /an</span></span>
+    <section className="rise mx-auto mt-6 max-w-3xl rounded-3xl border border-line bg-card p-7">
+      <div className="flex items-center gap-4">
+        <Avatar name={name} />
+        <div className="flex-1"><p className="text-[12px] font-medium uppercase tracking-wide text-muted">{done ? "Prêt" : "En construction"}</p><p className="text-[22px] font-semibold tracking-tight">{name} · <span className="text-muted">{draft.titre || o.solution.role}</span></p></div>
+        {done && <button onClick={onMeet} className="rounded-full bg-accent px-5 py-2.5 text-[14px] font-medium text-white">{o.solution.canal === "voix" ? "🎙 Lui parler" : "Lui écrire"}</button>}
       </div>
-      <p className="mt-2 text-[15px] leading-relaxed">{o.probleme}</p>
-      <p className="mt-2 text-[13px] leading-relaxed text-muted">{o.preuve}</p>
-      <div className="mt-5 rounded-2xl bg-[#f5f5f7] p-4">
-        <p className="text-[12px] font-medium text-muted">Agent proposé · pour {o.utilisateur}</p>
-        <p className="mt-1 text-[15px] font-semibold">{o.solution.nom_agent}</p>
-        <ul className="mt-2 space-y-1 text-[13px]">{o.solution.ce_quil_fait.map((c, i) => <li key={i}>· {c}</li>)}</ul>
+      <div className="mt-6 grid gap-2 sm:grid-cols-4">
+        {steps.map((s) => (
+          <div key={s.l} className={`rounded-2xl px-4 py-3 text-[13px] ${s.ok ? "bg-[#eef8f1]" : "bg-[#f5f5f7]"}`}>
+            <p className={s.ok ? "text-ok" : "text-muted"}>{s.ok ? "✓" : "○"} <span className="font-mono">{s.v}</span></p>
+            <p className="mt-1 leading-tight">{s.l}</p>
+          </div>
+        ))}
       </div>
-      <p className="mt-3 text-[12px] text-muted">Gain : {o.calcul}</p>
-      <button onClick={onGo} disabled={disabled} className="mt-5 self-start rounded-full bg-fg px-5 py-2.5 text-[14px] font-medium text-white transition hover:opacity-90 disabled:opacity-30">Valider et construire</button>
-    </article>
-  );
-}
-
-function FeedRow({ f }: { f: Feed }) {
-  const [open, setOpen] = useState(false);
-  if (f.kind === "cycle") return <div className="rise flex items-center gap-3 pt-2 text-[12px] font-medium uppercase tracking-wide text-muted"><span className="h-px flex-1 bg-line" />{f.label}<span className="h-px flex-1 bg-line" /></div>;
-  if (f.kind === "say") return <p className="rise whitespace-pre-line text-[15px] leading-relaxed">{f.label.replace(/\*\*|`|^#+\s/gm, "")}</p>;
-  const icon = ({ sql: "⌕", doc: "❐", build: "⚒", fix: "↺", ship: "↗", tool: "⌕" } as Record<string, string>)[f.kind] || "•";
-  const strong = f.kind === "ship" || f.kind === "build";
-  return (
-    <div className="rise">
-      <button onClick={() => f.detail && setOpen(!open)} className={`flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] ${strong ? "bg-[#f0f7ff] text-fg" : "bg-[#f5f5f7] text-muted"}`}>
-        <span className="mt-px w-4 text-center">{icon}</span><span className="flex-1">{f.label}</span>
-        {f.detail && <span className="text-[11px] text-accent">{open ? "masquer" : "SQL"}</span>}
-      </button>
-      {open && f.detail && <pre className="mt-1 overflow-x-auto rounded-xl bg-[#1d1d1f] p-3 font-mono text-[11px] leading-relaxed text-[#e8e8ed]">{f.detail}</pre>}
-    </div>
+      {draft.message_accueil && <p className="mt-5 rounded-2xl bg-[#f5f5f7] px-4 py-3 text-[14px]">« {draft.message_accueil} »</p>}
+    </section>
   );
 }

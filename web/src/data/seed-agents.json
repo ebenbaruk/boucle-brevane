@@ -97,7 +97,7 @@
    "calcul": "Hypothèse prudente : 10 % des 5 480 revisites de Paris évitées (environ 550) à environ 103 min de technicien chacune (55 min d'intervention et 48 min de trajet), soit environ 945 h. Valorisées à environ 55 €/h de coût chargé (hypothèse à confirmer), cela représente environ 52 000 €. S'y ajoute la facturation et le chiffre d'affaires de passages mieux utilisés, pour un total d'environ 120 000 €.",
    "utilisateur": "Technicien de terrain Île-de-France et Lyon, avec le directeur des opérations et l'acheteuse pour le kit véhicule",
    "solution": {
-    "nom_agent": "Léo, assistant vocal des techniciens",
+    "nom_agent": "Léo",
     "role": "Il parle en français au technicien depuis son camion : il lui dit quelles pièces avoir avant de partir et prend son rapport à la voix, sans clavier.",
     "canal": "voix",
     "ce_quil_fait": [
@@ -106,7 +106,14 @@
      "Quand le résultat est « pièce à commander », il enregistre la référence exacte, prévient l'acheteuse et le planificateur, et prépare la revisite",
      "Signale au directeur des opérations les pièces les plus utilisées qui manquent dans les camions, pour mettre à jour le kit de 2019"
     ]
-   }
+   },
+   "levier": "Capacité",
+   "effort_jours": 10,
+   "sources": [
+    "Entretien · Technicien senior",
+    "pieces_utilisees",
+    "stock_camions"
+   ]
   },
   "canal": "voix",
   "utilisateur": "Technicien de terrain Île-de-France et Lyon, avec le directeur des opérations et l'acheteuse pour le kit véhicule",

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AgentSpec, Action } from "@/lib/factory";
 import { streamEvents } from "@/lib/client";
+import { Avatar } from "./ui";
 
 type Msg = { role: "user" | "assistant"; content: string; steps?: string[]; actions?: Action[] };
 type Tech = { matricule: string; nom: string; site: string; visites: number };
@@ -89,12 +90,12 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
             </div>
           </div>
           <div className="mt-3 flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[16px] font-semibold text-white">{spec.prenom[0]}</div>
+            <Avatar name={spec.prenom} small />
             <div><p className="text-[16px] font-semibold leading-tight">{spec.prenom}</p><p className="text-[12px] text-muted">{spec.titre}</p></div>
           </div>
           {techs.length > 0 && tab === "parler" && (
             <select value={who} onChange={(e) => setWho(e.target.value)} className="mt-3 w-full rounded-xl border border-line bg-white px-3 py-2 text-[13px]">
-              {techs.map((t) => <option key={t.matricule} value={`${t.nom} (${t.matricule}, technicien ${t.site})`}>Je suis {t.nom} · {t.matricule} · {t.site} · {t.visites} visites cette semaine</option>)}
+              {techs.map((t) => <option key={t.matricule} value={`${t.nom} (${t.matricule}, technicien ${t.site})`}>{t.nom} · {t.matricule} · {t.site}</option>)}
             </select>
           )}
         </div>
@@ -104,7 +105,7 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
             <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
               {msgs.map((m, i) => (
                 <div key={i} className={`rise flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
-                  {m.steps && m.steps.length > 0 && <div className="mb-1 space-y-0.5 px-1 text-[11px] text-muted">{m.steps.map((s, j) => <p key={j}>⌕ {s}</p>)}</div>}
+                  {m.steps && m.steps.length > 0 && <p className="mb-1 px-1 text-[11px] text-muted">⌕ {m.steps.length} recherche{m.steps.length > 1 ? "s" : ""} dans les données</p>}
                   {(m.content || (busy && i === msgs.length - 1)) && (
                     <div className={`max-w-[85%] whitespace-pre-wrap rounded-[20px] px-4 py-2.5 text-[15px] leading-snug ${m.role === "user" ? "rounded-br-md bg-accent text-white" : "rounded-bl-md bg-white shadow-sm"}`}>{m.content || "…"}</div>
                   )}
@@ -121,7 +122,7 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
               {voice && (
                 <div className="mb-3 flex flex-col items-center">
                   <button onClick={mic} disabled={busy} className={`grid h-16 w-16 place-items-center rounded-full text-[26px] text-white transition disabled:opacity-40 ${listening ? "bg-red-500 pulse" : "bg-fg"}`} aria-label="Parler">{listening ? "■" : "🎙"}</button>
-                  <p className="mt-1.5 text-[11px] text-muted">{listening ? "Je vous écoute…" : "Appuyez et parlez en français"}</p>
+                  <p className="mt-1.5 text-[11px] text-muted">{listening ? "Je vous écoute…" : "Appuyez et parlez"}</p>
                 </div>
               )}
               <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2">

@@ -1,0 +1,84 @@
+{
+ "these": "Brévane vend du froid mais perd son argent dans les trous entre outils : interventions non facturées, contrats échus, devis sans relance, pièces absentes du camion.",
+ "items": [
+  {
+   "id": "facturation-lyon",
+   "titre": "Facturer chaque intervention Lyon",
+   "probleme": "À Lyon, des centaines d'interventions terminées ne sont jamais facturées, et les bons arrivent tard.",
+   "preuve": "2026 : 2 291 dépannages, revisites et contrôles Lyon sans facture",
+   "gain_annuel_eur": 230000,
+   "calcul": "2 291 interventions × 200 € HT × 50 % prudent",
+   "levier": "Chiffre d'affaires",
+   "effort_jours": 10,
+   "sources": [
+    "Interventions sans facture (Lyon)",
+    "Note DAF oct. 2026",
+    "Factures Lyon (~200 € HT)"
+   ],
+   "utilisateur": "Assistante facturation Lyon",
+   "solution": {
+    "nom_agent": "Camille",
+    "role": "Assistante de facturation Lyon",
+    "canal": "chat",
+    "ce_quil_fait": [
+     "Détecte les interventions terminées sans facture",
+     "Vérifie le contrat avant de facturer",
+     "Prépare la facture dans EBP pour validation"
+    ]
+   }
+  },
+  {
+   "id": "relance-devis-contrats",
+   "titre": "Relancer devis et contrats échus",
+   "probleme": "Des devis restent sans réponse et des contrats échus ne sont jamais renouvelés.",
+   "preuve": "977 devis sans réponse ; 97 contrats échus en 2026",
+   "gain_annuel_eur": 150000,
+   "calcul": "2 % des devis sans réponse (12,4 M€) ×30 % marge ≈ 75 k€ ; 30 % des 306 k€ de contrats ≈ 85 k€ ; arrondi prudent",
+   "levier": "Chiffre d'affaires",
+   "effort_jours": 12,
+   "sources": [
+    "Devis sans réponse (Paris+Lyon)",
+    "Statuts contrats échus",
+    "Clients encore actifs : 1 150 machines"
+   ],
+   "utilisateur": "Directrice commerciale",
+   "solution": {
+    "nom_agent": "Hugo",
+    "role": "Assistant de relance commerciale",
+    "canal": "chat",
+    "ce_quil_fait": [
+     "Relance les devis sans réponse après 7 jours",
+     "Prépare le renouvellement des contrats échus",
+     "Alerte sur les équipements en retard de contrôle F-gas"
+    ]
+   }
+  },
+  {
+   "id": "recouvrement-auto",
+   "titre": "Relancer les impayés chaque jour",
+   "probleme": "Une seule personne relance, facture par facture, et les petits montants passent à la trappe.",
+   "preuve": "Encours 3,47 M€ ; DSO 50 jours ; relances « quand on a le temps »",
+   "gain_annuel_eur": 194000,
+   "calcul": "Gain de 5 jours de DSO : 14,15 M€ / 365 × 5",
+   "levier": "Trésorerie",
+   "effort_jours": 8,
+   "sources": [
+    "Entretien · Chargée de recouvrement",
+    "Note DAF oct. 2026",
+    "Comptes simplifiés 2026"
+   ],
+   "utilisateur": "Chargée de recouvrement",
+   "solution": {
+    "nom_agent": "Inès",
+    "role": "Assistante de recouvrement",
+    "canal": "chat",
+    "ce_quil_fait": [
+     "Prépare les relances de toutes les factures échues",
+     "Priorise par client et ancienneté",
+     "Retrouve le bon contact des chaînes"
+    ]
+   }
+  }
+ ],
+ "at": "2026-12-19T13:20:36Z"
+}

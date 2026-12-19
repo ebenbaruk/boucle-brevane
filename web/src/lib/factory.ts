@@ -17,6 +17,9 @@ export type Opportunity = {
   gain_annuel_eur: number;
   calcul: string;
   utilisateur: string;
+  levier: string;
+  effort_jours: number;
+  sources: string[];
   solution: { nom_agent: string; role: string; canal: "voix" | "chat"; ce_quil_fait: string[] };
 };
 export type ToolDef = { nom: string; description: string; parametres: { nom: string; description: string; exemple: string }[]; sql: string };
@@ -40,7 +43,7 @@ export type FEvent =
   | { t: "phase"; phase: "discovery" | "build" | "test" | "ship" }
   | { t: "text"; delta: string }
   | { t: "step"; kind: string; label: string; detail?: string }
-  | { t: "proposals"; items: Opportunity[] }
+  | { t: "proposals"; items: Opportunity[]; these: string }
   | { t: "spec"; spec: Partial<AgentSpec> }
   | { t: "test"; index: number; test: TestCase }
   | { t: "shipped"; spec: AgentSpec }
@@ -114,17 +117,20 @@ export async function pipe(result: { fullStream: AsyncIterable<{ type: string }>
 // ======================= DISCOVERY =======================
 const OppSchema = z.object({
   id: z.string().describe("identifiant court en minuscules, ex. vocal-technicien"),
-  titre: z.string().describe("Le sujet en mots simples"),
-  probleme: z.string().describe("Le problème en 1 ou 2 phrases simples"),
-  preuve: z.string().describe("La preuve chiffrée tirée de tes requêtes"),
+  titre: z.string().describe("3 à 6 mots, ex. « Facturer chaque intervention »"),
+  probleme: z.string().describe("Une phrase de 15 mots maximum"),
+  preuve: z.string().describe("Le chiffre clé qui le prouve, 12 mots maximum"),
   gain_annuel_eur: z.number(),
-  calcul: z.string().describe("Comment le gain est estimé, une phrase"),
-  utilisateur: z.string().describe("Qui utilisera l'agent lundi matin (ex. technicien terrain, planificatrice Lyon, chargée de recouvrement)"),
+  calcul: z.string().describe("Le calcul du gain en 15 mots maximum"),
+  levier: z.enum(["Chiffre d'affaires", "Trésorerie", "Coûts", "Capacité"]),
+  effort_jours: z.number().describe("Jours pour le mettre en place"),
+  sources: z.array(z.string()).describe("2 à 4 sources courtes citées, ex. « Entretien · Présidente », « factures (Lyon) », « Note DAF oct. 2026 »"),
+  utilisateur: z.string().describe("Qui l'utilise lundi matin, 4 mots maximum, ex. « Techniciens terrain »"),
   solution: z.object({
-    nom_agent: z.string().describe("Un prénom français + rôle, ex. « Léo, assistant vocal des techniciens »"),
-    role: z.string().describe("Ce que fait l'agent en une phrase"),
+    nom_agent: z.string().describe("Prénom français seul, ex. « Léo »"),
+    role: z.string().describe("Rôle en 6 mots maximum, ex. « Assistant vocal des techniciens »"),
     canal: z.enum(["voix", "chat"]).describe("voix si l'utilisateur est sur le terrain, sinon chat"),
-    ce_quil_fait: z.array(z.string()).describe("3 ou 4 actions concrètes"),
+    ce_quil_fait: z.array(z.string()).describe("3 actions de 8 mots maximum chacune"),
   }),
 });
 
@@ -140,8 +146,9 @@ ${context()}
 
 Agents déjà en poste : ${already.length ? already.join(", ") : "aucun"}.
 
+Raisonne en premiers principes, comme un dirigeant opérationnel : pars du compte de résultat (CA 14,15 M€, résultat net -660 k€, il faut +1 M€/an et de la trésorerie vite). Décompose : où l'entreprise crée de la valeur, où elle la perd (CA non facturé, contrats perdus, travail refait, cash bloqué, temps des équipes), et quels leviers bougent le résultat le plus vite avec le moins d'effort.
 Explore vite : tu as 5 tours au maximum. À chaque tour, lance plusieurs requêtes SQL en parallèle (et lis 1 ou 2 entretiens si utile). Cherche où l'argent fuit, ce qui fait perdre du temps aux équipes (techniciens, planificateurs, accueil, recouvrement…), et ce que les salariés disent qui est faux.
-Style : texte brut, pas de markdown. Entre deux tours, une phrase courte en français sur ce que tu trouves.`,
+Style : texte brut, pas de markdown. Entre deux tours, une seule phrase de 12 mots maximum sur ce que tu trouves.`,
     prompt: "Analyse l'entreprise.",
     tools,
     stopWhen: isStepCount(5),
@@ -154,19 +161,20 @@ Style : texte brut, pas de markdown. Entre deux tours, une phrase courte en fran
   const r = await generateText({
     model: SMART,
     providerOptions: { anthropic: { thinking: { type: "disabled" } } },
-    instructions: `Tu es le FDE virtuel de Brévane. À partir des résultats d'exploration ci-dessous, propose 4 agents IA à construire, classés par gain. Chaque agent est un « employé IA » concret pensé pour une vraie personne de Brévane (technicien qui ne parle pas anglais et utilise à peine un ordinateur, planificateur débordé, assistante de Lyon, recouvrement, accueil…). Pour les gens du terrain, l'agent est vocal et en français. Au moins une proposition doit servir directement les techniciens. Contraintes : pas d'embauche ni de licenciement, données existantes. Chiffres prudents, uniquement issus des résultats. Agents déjà en poste à ne pas reproposer : ${already.join(", ") || "aucun"}.`,
+    instructions: `Tu es le FDE virtuel de Brévane : un dirigeant opérationnel qui raisonne en premiers principes et un ingénieur qui construit. À partir des résultats d'exploration ci-dessous, écris d'abord ta thèse (une phrase, 20 mots maximum, qui dit la vérité de fond sur l'entreprise), puis propose 4 agents IA à construire, classés par impact rapporté à l'effort. Sois extrêmement concis : chaque champ respecte sa limite de mots. Chaque agent est un « employé IA » concret pensé pour une vraie personne de Brévane (technicien qui ne parle pas anglais et utilise à peine un ordinateur, planificateur débordé, assistante de Lyon, recouvrement, accueil…). Pour les gens du terrain, l'agent est vocal et en français. Au moins une proposition doit servir directement les techniciens. Contraintes : pas d'embauche ni de licenciement, données existantes. Chiffres prudents, uniquement issus des résultats. Agents déjà en poste à ne pas reproposer : ${already.join(", ") || "aucun"}.`,
     prompt: `Résultats de l'exploration :\n${notes.join("\n\n").slice(0, 60000)}\n\nConclusions de l'explorateur :\n${findings}`,
     tools: {
       proposer_opportunites: tool({
         description: "Présente les opportunités à l'humain pour validation.",
-        inputSchema: z.object({ opportunites: z.array(OppSchema).min(2).max(5) }),
+        inputSchema: z.object({ these: z.string(), opportunites: z.array(OppSchema).min(2).max(5) }),
       }),
     },
     toolChoice: { type: "tool", toolName: "proposer_opportunites" },
   });
   const call = r.toolCalls.find((c) => c.toolName === "proposer_opportunites");
-  const items = (call?.input as { opportunites?: Opportunity[] } | undefined)?.opportunites;
-  if (items?.length) emit({ t: "proposals", items });
+  const out = call?.input as { these?: string; opportunites?: Opportunity[] } | undefined;
+  const items = out?.opportunites;
+  if (items?.length) emit({ t: "proposals", items, these: out?.these || "" });
   else emit({ t: "error", message: "Aucune proposition produite." });
 }
 
@@ -249,7 +257,7 @@ Comment on construit un agent ici : un agent = une fiche (prénom, titre, consig
 4. Appelle lancer_tests avec 3 scénarios réalistes tirés des vraies données (ex. un vrai technicien de la semaine_planifiee qui dicte un compte rendu sur une vraie visite). Si un test échoue, corrige (outil ou fiche) et relance, 2 fois au maximum.
 5. Appelle deployer.
 
-Style : texte brut, jamais de markdown ni de listes. Entre deux outils, une phrase courte en français sur ce que tu construis. Après deployer, une seule phrase de bilan.`,
+Style : texte brut, jamais de markdown ni de listes. Entre deux outils, une seule phrase de 12 mots maximum. Après deployer, une phrase de bilan de 12 mots maximum.`,
     prompt: "Construis l'agent maintenant.",
     tools: {
       ...exploreTools(emit, "build"),
