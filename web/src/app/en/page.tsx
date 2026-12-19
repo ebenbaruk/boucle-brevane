@@ -264,7 +264,7 @@ export default function Landing() {
                 <PixelBar value={90} max={100} color="#9aa1ad" label="what the dispatcher thinks" note="90%" />
                 <PixelBar value={66} max={100} color={RED} label="reality" note="66%" />
                 <p className="text-[15px] leading-snug">
-                  <span className="font-pixel text-[20px] text-[#d94a3d]">79%</span> of unresolved breakdowns end in "part to order".
+                  <span className="font-pixel text-[20px] text-[#d94a3d]">79%</span> of unresolved breakdowns end in &ldquo;part to order&rdquo;.
                 </p>
               </div>
             </Reveal>
