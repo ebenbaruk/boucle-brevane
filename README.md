@@ -62,6 +62,8 @@ flowchart LR
 flowchart TD
   A["Claude Code (Claude Opus 5.5)<br/>chef d'orchestre"] --> R1["Sous-agent : lecture des 15 entretiens<br/>et 13 notes, hypothèses à vérifier"]
   A --> R2["Scripts Python : analyse des 20 exports<br/>fuites chiffrées, entretiens contre données"]
+  A --> D1["Sous-agent Opus design et UX :<br/>landing page animée"]
+  D1 --> V
   R1 --> S["Synthèse : page d'analyse<br/>+ brief neutre pour le brainstorm"]
   R2 --> S
   S --> I["Idée : un FDE virtuel<br/>(inspiration : les forward deployed engineers)"]
@@ -84,5 +86,7 @@ npm run dev
 
 - Toutes les données sont fictives (fournies par Kaoly).
 - Les chiffres affichés viennent de requêtes exécutées par l'IA sur ces données. Les gains sont des estimations prudentes.
-- Le diagnostic et l'agent Léo affichés au premier chargement viennent de vrais cycles de Forge lancés le 19 décembre 2026 ; « Lancer le diagnostic » en relance un nouveau en direct.
+- Le diagnostic et l'agent Léo affichés au premier chargement viennent de vrais cycles de Forge lancés le 19 décembre 2026 ; « Analyser l'entreprise » en relance un nouveau en direct.
+- Les briques sont des modules déterministes écrits pendant le hackathon (`web/src/lib/systems.ts`) ; l'IA choisit et règle les briques, puis les tests tournent sur les vraies données.
+- La connexion des outils lit les exports fournis ; les tuiles Salesforce, SAP, Slack et HubSpot sont grisées car Brévane ne les utilise pas.
 - Les actions des agents (rapport, facture, garantie…) sont enregistrées dans le journal de l'app, pas encore envoyées dans Sage ou EBP.
