@@ -15,7 +15,7 @@ export default function Kit() {
   const [d, setD] = useState<Data | null>(null);
   const [sel, setSel] = useState(0);
   useEffect(() => {
-    const cfg = JSON.parse(localStorage.getItem("forge.sys.kit_camion_predictif") || "null");
+    const cfg = JSON.parse(localStorage.getItem("bob.sys.kit_camion_predictif") || "null");
     fetch("/api/systemes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "kit_camion_predictif", config: cfg?.config }) }).then((r) => r.json()).then(setD);
   }, []);
   return (

@@ -11,7 +11,7 @@ export default function Relances() {
   const [d, setD] = useState<Data | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
-    const cfg = JSON.parse(localStorage.getItem("forge.sys.relances_factures") || "null");
+    const cfg = JSON.parse(localStorage.getItem("bob.sys.relances_factures") || "null");
     fetch("/api/systemes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "relances_factures", config: cfg?.config }) }).then((r) => r.json()).then(setD);
   }, []);
   const r = d?.resultat;

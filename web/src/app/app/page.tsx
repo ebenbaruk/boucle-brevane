@@ -24,7 +24,7 @@ const STAGES: { id: Stage; n: string; label: string; who: string }[] = [
   { id: "test", n: "04", label: "Test", who: "bob" },
   { id: "ship", n: "05", label: "Production", who: "bob" },
 ];
-const K = { diag: "forge.diag.v5", agents: "forge.agents.v5", journal: "forge.journal.v5", systems: "forge.systems.v5", connected: "forge.connected.v5" };
+const K = { diag: "bob.diag.v6", agents: "bob.agents.v6", journal: "bob.journal.v6", systems: "bob.systems.v6", connected: "bob.connected.v6" };
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("diagnostic");
@@ -51,10 +51,16 @@ export default function Home() {
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- lecture du stockage local au montage */
-    setDiag(load<Diag | null>(K.diag, seedDiag as unknown as Diag));
-    setAgents(load<AgentSpec[]>(K.agents, seedAgents as unknown as AgentSpec[]));
-    setJournal(load(K.journal, []));
-    setSystems(load<BuiltSystem[]>(K.systems, []));
+    // Données relues du navigateur : on ne garde que ce qui a la bonne forme, sinon on repart des valeurs d'origine.
+    const d = load<Diag | null>(K.diag, null);
+    const okDiag = d && Array.isArray(d.items) && d.items.every((o) => o && o.solution && Array.isArray(o.solution.ce_quil_fait));
+    setDiag(okDiag ? d : (seedDiag as unknown as Diag));
+    const a = load<AgentSpec[]>(K.agents, []);
+    setAgents(Array.isArray(a) && a.length && a.every((x) => x && x.prenom && Array.isArray(x.outils) && x.opportunite) ? a : (seedAgents as unknown as AgentSpec[]));
+    const j = load<JournalItem[]>(K.journal, []);
+    setJournal(Array.isArray(j) ? j.filter((x) => x && x.action) : []);
+    const sy = load<BuiltSystem[]>(K.systems, []);
+    setSystems(Array.isArray(sy) ? sy.filter((x) => x && x.page && Array.isArray(x.briques) && Array.isArray(x.metriques) && x.opportunite) : []);
     setConnected(load<boolean>(K.connected, false));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
@@ -82,7 +88,7 @@ export default function Home() {
       }
       if (e.t === "system") {
         setSystems((a) => { const n = [...a.filter((x) => x.kind !== e.system.kind), e.system]; save(K.systems, n); return n; });
-        save(`forge.sys.${e.system.kind}`, e.system);
+        save(`bob.sys.${e.system.kind}`, e.system);
         setLastSystem(e.system); setStage("ship");
       }
       if (e.t === "error") setError(e.message);
