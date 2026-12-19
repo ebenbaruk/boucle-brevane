@@ -143,6 +143,14 @@ export default function Landing() {
 
       <Loop />
 
+      {/* Demo video */}
+      <section id="demo" className="mx-auto max-w-6xl px-5 pt-20 sm:pt-24">
+        <SectionHead tag="the demo" title="Bob in action, in 78 seconds." sub="A real recording of the live site: connect, diagnose, build, test, ship." />
+        <div className="px-box overflow-hidden bg-fg p-0">
+          <video src="/demo.mp4" controls playsInline preload="metadata" poster="/demo-poster.jpg" className="block aspect-[16/10] w-full bg-fg" />
+        </div>
+      </section>
+
       {/* The bottleneck */}
       <section className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
         <SectionHead
