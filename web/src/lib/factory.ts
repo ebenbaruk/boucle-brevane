@@ -165,11 +165,11 @@ ${context()}
 Agents déjà en poste : ${already.length ? already.join(", ") : "aucun"}.
 
 Raisonne en premiers principes, comme un dirigeant opérationnel : pars du compte de résultat (CA 14,15 M€, résultat net -660 k€, il faut +1 M€/an et de la trésorerie vite). Décompose : où l'entreprise crée de la valeur, où elle la perd (CA non facturé, contrats perdus, travail refait, cash bloqué, temps des équipes), et quels leviers bougent le résultat le plus vite avec le moins d'effort.
-Explore vite : tu as 5 tours au maximum. À chaque tour, lance plusieurs requêtes SQL en parallèle (et lis 1 ou 2 entretiens si utile). Cherche où l'argent fuit, ce qui fait perdre du temps aux équipes (techniciens, planificateurs, accueil, recouvrement…), et ce que les salariés disent qui est faux.
+Explore vite : tu as 3 tours au maximum, 4 à 6 requêtes en parallèle par tour. À chaque tour, lance plusieurs requêtes SQL en parallèle (et lis 1 ou 2 entretiens si utile). Cherche où l'argent fuit, ce qui fait perdre du temps aux équipes (techniciens, planificateurs, accueil, recouvrement…), et ce que les salariés disent qui est faux.
 Style : texte brut, pas de markdown. Entre deux tours, une seule phrase de 12 mots maximum sur ce que tu trouves.`,
     prompt: "Analyse l'entreprise.",
     tools,
-    stopWhen: isStepCount(5),
+    stopWhen: isStepCount(3),
   });
   await pipe(explore, emit);
   const findings = (await explore.text).trim();
@@ -177,7 +177,7 @@ Style : texte brut, pas de markdown. Entre deux tours, une seule phrase de 12 mo
   // Étape 2 : synthèse stratégique (Claude Opus, sortie structurée)
   emit({ t: "step", kind: "think", label: "Je construis la thèse et le plan à 90 jours" });
   const r = await generateText({
-    model: GENIUS,
+    model: SMART,
     providerOptions: { anthropic: { thinking: { type: "disabled" } } },
     instructions: `Tu es BOB, l'opérateur IA autonome de Brévane : à la fois le meilleur dirigeant opérationnel et le meilleur forward deployed engineer du monde. Tu raisonnes en premiers principes, jamais par analogie. Tu vas droit à ce qui bouge le résultat.
 
@@ -189,7 +189,7 @@ Méthode :
 - Contraintes : pas d'embauche ni de licenciement, pas d'investissement > 10 k€, il faut +1 M€/an et de la trésorerie vite.
 
 Écriture : phrases très courtes, denses, sans jargon. Le résultat net actuel 2026 est de -660 000 € (comptes simplifiés). Agents déjà en poste à ne pas reproposer : ${already.join(", ") || "aucun"}.`,
-    prompt: `Résultats de l'exploration :\n${notes.join("\n\n").slice(0, 70000)}\n\nConclusions de l'explorateur :\n${findings}`,
+    prompt: `Résultats de l'exploration :\n${notes.join("\n\n").slice(0, 30000)}\n\nConclusions de l'explorateur :\n${findings}`,
     tools: {
       presenter_plan: tool({
         description: "Présente le diagnostic et le plan au dirigeant.",
