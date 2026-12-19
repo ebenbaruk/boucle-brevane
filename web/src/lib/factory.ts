@@ -1,0 +1,339 @@
+import { streamText, generateText, tool, isStepCount, type ModelMessage } from "ai";
+import { anthropic } from "@ai-sdk/anthropic";
+import { z } from "zod";
+import { runSql, runSqlParams, schemaText } from "./db";
+import { RULES } from "./agent";
+
+const pick = (id: string, gw: string) => (process.env.ANTHROPIC_API_KEY ? anthropic(id) : gw);
+export const SMART = pick("claude-sonnet-5-5", "anthropic/claude-sonnet-5.5");
+export const FAST = pick("claude-haiku-5-5", "anthropic/claude-haiku-5.5");
+
+// ---------- types partagés avec l'interface
+export type Opportunity = {
+  id: string;
+  titre: string;
+  probleme: string;
+  preuve: string;
+  gain_annuel_eur: number;
+  calcul: string;
+  utilisateur: string;
+  solution: { nom_agent: string; role: string; canal: "voix" | "chat"; ce_quil_fait: string[] };
+};
+export type ToolDef = { nom: string; description: string; parametres: { nom: string; description: string; exemple: string }[]; sql: string };
+export type TestCase = { scenario: string; attendu: string; ok?: boolean; reponse?: string; verdict?: string };
+export type AgentSpec = {
+  id: string;
+  prenom: string;
+  titre: string;
+  canal: "voix" | "chat";
+  utilisateur: string;
+  instructions: string;
+  message_accueil: string;
+  outils: ToolDef[];
+  tests: TestCase[];
+  opportunite: Opportunity;
+  construit_le: string;
+};
+export type Action = { type: string; titre: string; details: string; montant_eur?: number | null };
+
+export type FEvent =
+  | { t: "phase"; phase: "discovery" | "build" | "test" | "ship" }
+  | { t: "text"; delta: string }
+  | { t: "step"; kind: string; label: string; detail?: string }
+  | { t: "proposals"; items: Opportunity[] }
+  | { t: "spec"; spec: Partial<AgentSpec> }
+  | { t: "test"; index: number; test: TestCase }
+  | { t: "shipped"; spec: AgentSpec }
+  | { t: "action"; action: Action }
+  | { t: "error"; message: string }
+  | { t: "done" };
+
+const short = (v: unknown) => {
+  const s = typeof v === "string" ? v : JSON.stringify(v);
+  return s && s.length > 160 ? s.slice(0, 160) + "…" : s;
+};
+const compact = (rows: Record<string, unknown>[], n = 25) =>
+  rows.slice(0, n).map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "string" ? short(v) : v])));
+
+function context() {
+  return `Entreprise : Brévane Froid & Cuisine, 150 salariés, réparation de froid commercial et cuisines pro, sites de Paris (Gennevilliers) et Lyon (Vénissieux), outils jamais fusionnés, en procédure de sauvegarde.
+Aujourd'hui : semaine du 1er au 5 décembre 2026. L'historique couvre déc. 2024 à nov. 2026. La table semaine_planifiee contient les visites de cette semaine.
+
+Base SQLite (Paris et Lyon réunis, colonne site = 'Paris' ou 'Lyon', dates AAAA-MM-JJ) :
+${schemaText()}
+
+Précisions :
+- interventions.type : depannage, revisite, controle_etancheite, preventive, installation, visite_devis. resultat : resolu, piece_a_commander, non_resolu, devis_a_faire.
+- À Lyon, la machine est souvent en texte libre (materiel_texte_libre) ; le technicien est parfois seulement en initiales (tech_initiales_lyon).
+- factures.intervention_id = ID d'intervention (Paris) ou N° de bon (Lyon). date_reglement vide = impayée.
+- equipements.contrat_id relie une machine à son contrat. Références pièces : FAMILLE-MARQUE-numéro.
+- stock_camions : stock de chaque camion (technicien = matricule). stock_magasins : stock_paris, stock_lyon.
+- Table documents : notes internes et 15 entretiens de salariés.
+${RULES}`;
+}
+
+function exploreTools(emit: (e: FEvent) => void, phase: "discovery" | "build", notes?: string[]) {
+  return {
+    explorer_donnees: tool({
+      description: "Exécute une requête SQL SELECT sur la base de Brévane (30 lignes max).",
+      inputSchema: z.object({ but: z.string().describe("Ce que tu cherches, une phrase française"), sql: z.string() }),
+      execute: async ({ but, sql }) => {
+        emit({ t: "phase", phase });
+        emit({ t: "step", kind: "sql", label: but, detail: sql });
+        try {
+          const r = runSql(sql, 30);
+          const out = { colonnes: r.columns, lignes: compact(r.rows), tronque: r.truncated };
+          notes?.push(`# ${but}\n${JSON.stringify(out.lignes.slice(0, 15))}`);
+          return out;
+        } catch (e) {
+          return { erreur: (e as Error).message };
+        }
+      },
+    }),
+    lire_document: tool({
+      description: "Lit une note interne ou un entretien de salarié par son nom.",
+      inputSchema: z.object({ nom: z.string() }),
+      execute: async ({ nom }) => {
+        emit({ t: "step", kind: "doc", label: `Lecture : ${nom}` });
+        const r = runSql(`SELECT nom, texte FROM documents WHERE nom LIKE '%${nom.replace(/'/g, "''")}%'`, 1);
+        if (r.rows[0]) notes?.push(`# Document ${nom}\n${String(r.rows[0].texte).slice(0, 2500)}`);
+        return r.rows[0] ?? { erreur: "Introuvable. Noms : " + runSql("SELECT nom FROM documents", 40).rows.map((x) => x.nom).join(", ") };
+      },
+    }),
+  };
+}
+
+/** Relaie le flux d'un appel au modèle vers l'interface. */
+export async function pipe(result: { fullStream: AsyncIterable<{ type: string }> }, emit: (e: FEvent) => void) {
+  for await (const part of result.fullStream) {
+    if (part.type === "text-delta") emit({ t: "text", delta: (part as { text?: string }).text ?? "" });
+    else if (part.type === "error") emit({ t: "error", message: String((part as { error?: unknown }).error) });
+  }
+}
+
+// ======================= DISCOVERY =======================
+const OppSchema = z.object({
+  id: z.string().describe("identifiant court en minuscules, ex. vocal-technicien"),
+  titre: z.string().describe("Le sujet en mots simples"),
+  probleme: z.string().describe("Le problème en 1 ou 2 phrases simples"),
+  preuve: z.string().describe("La preuve chiffrée tirée de tes requêtes"),
+  gain_annuel_eur: z.number(),
+  calcul: z.string().describe("Comment le gain est estimé, une phrase"),
+  utilisateur: z.string().describe("Qui utilisera l'agent lundi matin (ex. technicien terrain, planificatrice Lyon, chargée de recouvrement)"),
+  solution: z.object({
+    nom_agent: z.string().describe("Un prénom français + rôle, ex. « Léo, assistant vocal des techniciens »"),
+    role: z.string().describe("Ce que fait l'agent en une phrase"),
+    canal: z.enum(["voix", "chat"]).describe("voix si l'utilisateur est sur le terrain, sinon chat"),
+    ce_quil_fait: z.array(z.string()).describe("3 ou 4 actions concrètes"),
+  }),
+});
+
+export async function discover(emit: (e: FEvent) => void, already: string[]) {
+  const notes: string[] = [];
+  const tools = exploreTools(emit, "discovery", notes);
+  // Étape 1 : exploration libre (6 tours, requêtes en parallèle)
+  const explore = streamText({
+    model: SMART,
+    instructions: `Tu es le FDE virtuel (forward deployed engineer) de Brévane : une usine à logiciels autonome. Ton travail : comprendre l'entreprise à partir de ses données, trouver les problèmes qui coûtent le plus, pour ensuite proposer pour chacun un AGENT IA (un nouvel « employé IA ») qui le résout.
+
+${context()}
+
+Agents déjà en poste : ${already.length ? already.join(", ") : "aucun"}.
+
+Explore vite : tu as 5 tours au maximum. À chaque tour, lance plusieurs requêtes SQL en parallèle (et lis 1 ou 2 entretiens si utile). Cherche où l'argent fuit, ce qui fait perdre du temps aux équipes (techniciens, planificateurs, accueil, recouvrement…), et ce que les salariés disent qui est faux.
+Style : texte brut, pas de markdown. Entre deux tours, une phrase courte en français sur ce que tu trouves.`,
+    prompt: "Analyse l'entreprise.",
+    tools,
+    stopWhen: isStepCount(5),
+  });
+  await pipe(explore, emit);
+  const findings = (await explore.text).trim();
+
+  // Étape 2 : synthèse en propositions (appel séparé, sortie structurée)
+  emit({ t: "step", kind: "build", label: "Je rédige les propositions pour validation" });
+  const r = await generateText({
+    model: SMART,
+    providerOptions: { anthropic: { thinking: { type: "disabled" } } },
+    instructions: `Tu es le FDE virtuel de Brévane. À partir des résultats d'exploration ci-dessous, propose 4 agents IA à construire, classés par gain. Chaque agent est un « employé IA » concret pensé pour une vraie personne de Brévane (technicien qui ne parle pas anglais et utilise à peine un ordinateur, planificateur débordé, assistante de Lyon, recouvrement, accueil…). Pour les gens du terrain, l'agent est vocal et en français. Au moins une proposition doit servir directement les techniciens. Contraintes : pas d'embauche ni de licenciement, données existantes. Chiffres prudents, uniquement issus des résultats. Agents déjà en poste à ne pas reproposer : ${already.join(", ") || "aucun"}.`,
+    prompt: `Résultats de l'exploration :\n${notes.join("\n\n").slice(0, 60000)}\n\nConclusions de l'explorateur :\n${findings}`,
+    tools: {
+      proposer_opportunites: tool({
+        description: "Présente les opportunités à l'humain pour validation.",
+        inputSchema: z.object({ opportunites: z.array(OppSchema).min(2).max(5) }),
+      }),
+    },
+    toolChoice: { type: "tool", toolName: "proposer_opportunites" },
+  });
+  const call = r.toolCalls.find((c) => c.toolName === "proposer_opportunites");
+  const items = (call?.input as { opportunites?: Opportunity[] } | undefined)?.opportunites;
+  if (items?.length) emit({ t: "proposals", items });
+  else emit({ t: "error", message: "Aucune proposition produite." });
+}
+
+// ======================= RUNTIME (agents construits) =======================
+function runtimeInstructions(spec: AgentSpec, who?: string) {
+  return `${spec.instructions}
+
+Contexte : tu es ${spec.prenom}, ${spec.titre}, employé IA de Brévane Froid & Cuisine. Nous sommes la semaine du 1er au 5 décembre 2026 (aujourd'hui : mardi 1er décembre 2026).
+${who ? `Tu parles avec : ${who}.` : ""}
+${spec.canal === "voix" ? "On te parle à la voix, depuis un téléphone, souvent dans une camionnette. Réponds comme à l'oral : 2 ou 3 phrases courtes, en français simple, sans listes ni symboles, sans markdown." : "Réponds en français simple et court, sans markdown."}
+Utilise tes outils pour vérifier dans les données avant de répondre. Quand tu fais quelque chose pour la personne (rapport, facture, demande de garantie, commande, message, planning), enregistre-le avec enregistrer_action. N'invente jamais de chiffre.
+
+Règles utiles :${RULES}`;
+}
+
+export function buildTools(spec: Pick<AgentSpec, "outils">, onAction: (a: Action) => void, onStep?: (label: string, detail?: string) => void) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const tools: Record<string, any> = {};
+  for (const o of spec.outils) {
+    const shape = Object.fromEntries(o.parametres.map((p) => [p.nom, z.string().describe(p.description)]));
+    tools[o.nom] = tool({
+      description: o.description,
+      inputSchema: z.object(shape),
+      execute: async (args: Record<string, string>) => {
+        onStep?.(o.description, JSON.stringify(args));
+        try {
+          const r = runSqlParams(o.sql, args, 25);
+          return { lignes: compact(r.rows, 25) };
+        } catch (e) {
+          return { erreur: (e as Error).message };
+        }
+      },
+    });
+  }
+  tools.enregistrer_action = tool({
+    description: "Enregistre une action faite pour l'utilisateur dans le journal de Brévane (rapport d'intervention, facture, demande de garantie, commande de pièce, message, planning).",
+    inputSchema: z.object({
+      type: z.enum(["rapport", "facture", "garantie", "commande_piece", "message", "planning", "autre"]),
+      titre: z.string(),
+      details: z.string(),
+      montant_eur: z.number().nullable().optional(),
+    }),
+    execute: async (a) => {
+      onAction(a as Action);
+      return { ok: true, enregistre: true };
+    },
+  });
+  return tools;
+}
+
+export function runAgent(spec: AgentSpec, messages: ModelMessage[], who: string | undefined, emit: (e: FEvent) => void) {
+  return streamText({
+    model: FAST,
+    instructions: runtimeInstructions(spec, who),
+    messages,
+    tools: buildTools(spec, (a) => emit({ t: "action", action: a }), (label, detail) => emit({ t: "step", kind: "tool", label, detail })),
+    stopWhen: isStepCount(8),
+  });
+}
+
+// ======================= BUILD + TEST + SHIP =======================
+export function build(opp: Opportunity, emit: (e: FEvent) => void) {
+  const spec: Partial<AgentSpec> & { outils: ToolDef[]; tests: TestCase[] } = { outils: [], tests: [], opportunite: opp, canal: opp.solution.canal, utilisateur: opp.utilisateur };
+
+  return streamText({
+    model: SMART,
+    instructions: `Tu es le FDE virtuel de Brévane, une usine à logiciels. Un humain vient de valider cette opportunité. Tu dois CONSTRUIRE l'agent IA qui la résout, le TESTER, puis le DÉPLOYER.
+
+Opportunité validée :
+${JSON.stringify(opp, null, 2)}
+
+${context()}
+
+Comment on construit un agent ici : un agent = une fiche (prénom, titre, consignes, message d'accueil) + des outils de lecture des données que TU écris en SQL + un outil enregistrer_action (fourni d'office) pour agir (rapport, facture, garantie, commande, message, planning).
+
+Étapes :
+1. Explore les tables utiles (2 ou 3 requêtes en parallèle, un seul tour) pour écrire des requêtes justes.
+2. Appelle definir_outil 3 ou 4 fois, en parallèle dans le même tour. Chaque outil = une requête SELECT paramétrée avec des paramètres nommés :nom (ex. WHERE technicien = :matricule). Les paramètres sont des textes. Prévois des recherches souples (LIKE '%' || :texte || '%') quand l'utilisateur parle en langage naturel. Chaque outil est testé avec ses exemples : corrige s'il renvoie une erreur ou rien.
+3. Appelle ecrire_fiche : consignes précises en français (qui il aide, comment il travaille pas à pas, quand utiliser quel outil, quand enregistrer une action, règles métier à appliquer).
+4. Appelle lancer_tests avec 3 scénarios réalistes tirés des vraies données (ex. un vrai technicien de la semaine_planifiee qui dicte un compte rendu sur une vraie visite). Si un test échoue, corrige (outil ou fiche) et relance, 2 fois au maximum.
+5. Appelle deployer.
+
+Style : texte brut, jamais de markdown ni de listes. Entre deux outils, une phrase courte en français sur ce que tu construis. Après deployer, une seule phrase de bilan.`,
+    prompt: "Construis l'agent maintenant.",
+    tools: {
+      ...exploreTools(emit, "build"),
+      definir_outil: tool({
+        description: "Crée (ou remplace) un outil de lecture des données pour l'agent.",
+        inputSchema: z.object({
+          nom: z.string().regex(/^[a-z0-9_]+$/).describe("snake_case"),
+          description: z.string().describe("Ce que fait l'outil, une phrase française"),
+          parametres: z.array(z.object({ nom: z.string(), description: z.string(), exemple: z.string() })),
+          sql: z.string(),
+        }),
+        execute: async (o) => {
+          emit({ t: "phase", phase: "build" });
+          try {
+            const r = runSqlParams(o.sql, Object.fromEntries(o.parametres.map((p) => [p.nom, p.exemple])), 5);
+            spec.outils = [...spec.outils.filter((x) => x.nom !== o.nom), o];
+            emit({ t: "step", kind: "build", label: `Outil branché : ${o.description}`, detail: o.sql });
+            emit({ t: "spec", spec: { outils: spec.outils } });
+            return { ok: true, lignes_test: r.rows.length, apercu: compact(r.rows, 3) };
+          } catch (e) {
+            emit({ t: "step", kind: "fix", label: `Erreur sur ${o.nom}, je corrige` });
+            return { erreur: (e as Error).message };
+          }
+        },
+      }),
+      ecrire_fiche: tool({
+        description: "Écrit la fiche de l'agent : prénom, titre, consignes et message d'accueil.",
+        inputSchema: z.object({ prenom: z.string(), titre: z.string(), instructions: z.string(), message_accueil: z.string() }),
+        execute: async (f) => {
+          emit({ t: "phase", phase: "build" });
+          Object.assign(spec, f);
+          emit({ t: "step", kind: "build", label: `Consignes écrites pour ${f.prenom}` });
+          emit({ t: "spec", spec: { prenom: f.prenom, titre: f.titre, message_accueil: f.message_accueil } });
+          return { ok: true };
+        },
+      }),
+      lancer_tests: tool({
+        description: "Fait passer 3 scénarios à l'agent construit et juge chaque réponse.",
+        inputSchema: z.object({ tests: z.array(z.object({ scenario: z.string().describe("Ce que dit l'utilisateur, à la première personne"), attendu: z.string().describe("Ce que l'agent doit faire ou répondre") })).min(1).max(4) }),
+        execute: async ({ tests }) => {
+          emit({ t: "phase", phase: "test" });
+          if (!spec.instructions) return { erreur: "Écris d'abord la fiche." };
+          const full = { ...spec, id: opp.id, construit_le: "" } as AgentSpec;
+          const results = await Promise.all(
+            tests.map(async (tc, i) => {
+              const actions: Action[] = [];
+              emit({ t: "test", index: i, test: { ...tc } });
+              try {
+                const r = await generateText({ model: FAST, instructions: runtimeInstructions(full, opp.utilisateur), prompt: tc.scenario, tools: buildTools(full, (a) => actions.push(a)), stopWhen: isStepCount(8) });
+                const reponse = r.text;
+                const appels = r.steps.flatMap((st) => st.toolCalls.map((c) => `${c.toolName}(${JSON.stringify(c.input)})`));
+                const j = await generateText({
+                  model: FAST,
+                  prompt: `Tu juges un agent IA. Scénario : ${tc.scenario}\nAttendu : ${tc.attendu}\nRéponse de l'agent : ${reponse}\nOutils de données appelés par l'agent : ${appels.join(" ; ") || "aucun"}\nActions enregistrées : ${JSON.stringify(actions)}\nLes chiffres de la réponse viennent des outils appelés. La réponse remplit-elle l'essentiel de l'attendu, sans inventer ? Sois exigeant sur le fond, pas sur la forme. Réponds « OUI » ou « NON » puis une phrase courte.`,
+                });
+                const ok = /^\s*OUI/i.test(j.text);
+                const res: TestCase = { ...tc, ok, reponse, verdict: j.text.replace(/^\s*(OUI|NON)\W*/i, "") };
+                emit({ t: "test", index: i, test: res });
+                return res;
+              } catch (e) {
+                const res: TestCase = { ...tc, ok: false, verdict: (e as Error).message };
+                emit({ t: "test", index: i, test: res });
+                return res;
+              }
+            }),
+          );
+          spec.tests = results;
+          return { reussis: results.filter((r) => r.ok).length, total: results.length, details: results.map((r) => ({ scenario: r.scenario, ok: r.ok, verdict: r.verdict, reponse: short(r.reponse) })) };
+        },
+      }),
+      deployer: tool({
+        description: "Met l'agent en poste. Seulement si au moins 2 tests sur 3 passent.",
+        inputSchema: z.object({}),
+        execute: async () => {
+          const passed = spec.tests.filter((t) => t.ok).length;
+          if (!spec.instructions || spec.outils.length === 0) return { erreur: "Agent incomplet." };
+          if (passed < Math.min(2, spec.tests.length) || spec.tests.length === 0) return { erreur: "Pas assez de tests réussis : corrige et relance les tests." };
+          emit({ t: "phase", phase: "ship" });
+          const done = { ...spec, id: opp.id + "-" + Date.now().toString(36), construit_le: new Date().toISOString() } as AgentSpec;
+          emit({ t: "shipped", spec: done });
+          return { ok: true };
+        },
+      }),
+    },
+    stopWhen: isStepCount(30),
+  });
+}

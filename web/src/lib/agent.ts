@@ -29,7 +29,7 @@ export type LoopEvent =
   | { t: "error"; message: string }
   | { t: "done" };
 
-const RULES = `
+export const RULES = `
 Règles de l'entreprise (notes internes) :
 - Tarif hors contrat 2026 : déplacement 79 € HT (Paris) / 69 € (Lyon) ; main d'œuvre 92 €/h (Paris) / 86 €/h (Lyon), par demi-heure entamée, 1 h minimum ; contrôle d'étanchéité 145 € (Paris) / 135 € (Lyon).
 - Contrats : Essentiel (480 € + 60 €/machine, 1 préventive/an, MO et pièces facturées), Confort (890 € + 110 €/machine, 2 préventives, MO incluse, pièces facturées), Premium (1 450 € + 190 €/machine, 2 préventives, tout inclus). Déplacement toujours inclus sous contrat. Contrôle d'étanchéité inclus dans les 3.

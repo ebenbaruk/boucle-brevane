@@ -49,3 +49,15 @@ export function schemaText() {
     })
     .join("\n");
 }
+
+/** Requête paramétrée (paramètres nommés :nom) en lecture seule. */
+export function runSqlParams(sql: string, params: Record<string, string | number | null>, limit = 50) {
+  const clean = sql.trim().replace(/;+\s*$/, "");
+  if (!/^(select|with)\b/i.test(clean) || /;/.test(clean)) {
+    throw new Error("Seules les requêtes SELECT d'une seule instruction sont autorisées.");
+  }
+  const stmt = open().prepare(`SELECT * FROM (${clean}) LIMIT ${limit + 1}`);
+  const used = Object.fromEntries(Object.entries(params).filter(([k]) => new RegExp(`[:$@]${k}\\b`).test(clean)));
+  const rows = stmt.all(used) as Rows;
+  return { rows: rows.slice(0, limit), truncated: rows.length > limit };
+}
