@@ -150,7 +150,7 @@ export default function Home() {
               <h1 className="mx-auto mt-4 max-w-4xl text-[46px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[72px]">
                 Bonjour Marion.<br /><span className="text-muted">Voici votre entreprise.</span>
               </h1>
-              <p className="mx-auto mt-6 max-w-xl text-[19px] leading-snug text-muted">10 sources connectées. bob a tout lu. voici ce qu'il propose de construire.</p>
+              <p className="mx-auto mt-6 max-w-xl text-[19px] leading-snug text-muted">10 sources connectées. bob a tout lu. voici ce qu&apos;il propose de construire.</p>
               <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                 <button onClick={runDiscovery} disabled={!!busy} className="rounded-full bg-fg px-6 py-3 text-[15px] font-medium text-white transition hover:opacity-85 disabled:opacity-30">
                   {busy === "discover" ? "Diagnostic en cours…" : "Lancer le diagnostic"}
