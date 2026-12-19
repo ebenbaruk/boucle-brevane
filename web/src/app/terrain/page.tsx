@@ -95,7 +95,7 @@ export default function Terrain() {
             <p className="text-[12px] font-medium uppercase tracking-wide text-muted">Reçu · {res.recu.contrat ? `contrat ${res.recu.contrat}` : "hors contrat"} · tarif {res.recu.site}</p>
             <div className="mt-3 space-y-2">
               {res.recu.lignes.map((l, i) => (
-                <div key={i} className="flex items-start justify-between gap-3 text-[14px]"><div><p>{l.libelle}</p>{l.note && <p className="text-[12px] text-ok">{l.note}</p>}</div><p className="font-mono tabular-nums">{eur(l.montant)}</p></div>
+                <div key={i} className="flex items-start justify-between gap-3 text-[14px]"><div><p>{l.libelle}</p>{l.note && <p className="text-[12px] text-ok">{l.note}</p>}</div><p className="shrink-0 whitespace-nowrap font-mono tabular-nums">{eur(l.montant)}</p></div>
               ))}
             </div>
             <div className="mt-4 space-y-1 border-t border-line pt-3 text-[14px]">

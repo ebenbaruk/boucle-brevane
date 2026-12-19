@@ -1,49 +1,59 @@
-# Forge · l'ingénieur IA qui reconstruit Brévane
+# Forge · l'AI Factory des dirigeants
 
-> Il trouve ce qui coûte. Vous validez. Il construit l'agent.
+> Le goulot de la transformation IA, ce n'est pas l'IA. C'est l'humain : les forward deployed engineers sont rares et chers. Forge les remplace.
 
 | | |
 |---|---|
-| **App en ligne** (sans login) | https://boucle-brevane.vercel.app |
+| **App en ligne** (sans login) | https://boucle-brevane.vercel.app (landing) · https://boucle-brevane.vercel.app/app (espace CEO) · https://boucle-brevane.vercel.app/terrain (app technicien) |
 | **Démo** | _lien vidéo à ajouter_ |
 | **Équipe** | _nom d'équipe et membres à ajouter_ |
 | **Hackathon** | Kaoly Hackathon, Paris, 19 décembre 2026 (énoncé d'origine : [`KAOLY-README.md`](./KAOLY-README.md)) |
 
 ## L'idée
 
-Brévane n'a pas besoin d'une app de plus. Elle a besoin de l'ingénieur qu'elle ne peut pas embaucher : quelqu'un qui comprend l'entreprise, trouve où elle perd de l'argent, et construit les outils qui règlent le problème, pour les vraies personnes qui travaillent là.
+Forge est un logiciel pour le CEO, et seulement lui. Il se branche sur tous les outils de l'entreprise, la comprend en profondeur, décide avec le dirigeant de ce qui compte, puis **assemble de vrais logiciels** à partir d'une bibliothèque de briques déjà conçues et testées (Lego) : modèles prédictifs, automatisations, apps terrain, agents. Il les teste sur l'historique, les met en production et les maintient.
 
-Forge est ce « forward deployed engineer » virtuel. Il tourne en boucle :
+Démontré sur Brévane Froid & Cuisine (données Kaoly) :
 
-1. **Diagnostic** : il explore les 20 exports de Brévane (Paris et Lyon réunis) et les 15 entretiens, raisonne à partir du compte de résultat, et propose des agents IA chiffrés, avec leurs sources.
-2. **Validation** : un humain choisit. Rien ne se construit sans accord.
-3. **Build** : Forge écrit lui-même les outils de l'agent (des requêtes SQL sur les vraies données) et ses consignes.
-4. **Tests** : l'agent passe des scénarios tirés des vraies données, notés par un juge IA. S'il échoue, Forge corrige et relance.
-5. **En poste** : l'agent rejoint l'Équipe IA. On lui parle, à la voix pour les techniciens.
+1. **Connecter** : 10 sources (Sage, EBP, Sellsy, Aircall, Outlook, Teams, app terrain, bons papier, Excel, documents), 310 000 lignes, Paris et Lyon réunis.
+2. **Comprendre** : exploration SQL par Claude Sonnet 5.5, puis synthèse par Claude Opus 5.5 : thèse, raisonnement en premiers principes chiffré, angles morts (ce que les salariés croient contre ce que montrent les données), pont du résultat, plan à 90 jours, risques. Chaque chiffre est sourcé.
+3. **Décider** : le CEO valide une initiative (ou active l'autopilote).
+4. **Construire** : Forge choisit les briques, les règle pour l'entreprise (paramètres écrits par l'IA), les teste.
+5. **Opérer** : le système passe en production.
 
-Exemple réel : **Léo, assistant vocal des techniciens**, construit par Forge. Un technicien lui demande sa journée au micro ; Léo lit son planning de la semaine, prévoit les pièces probables pour chaque machine et dit où les prendre (camion ou magasin).
+Trois systèmes réels :
+
+| Système | Briques | Résultat testé sur l'historique |
+|---|---|---|
+| **Kit camion prédictif** | Connecteur, prévision de demande, optimiseur de stock, banc de test | Le modèle prévoit **61 %** des pièces posées en revisite, contre **9 %** pour le kit camion de 2019 ; environ 1 900 revisites évitables par an ; achats sous le plafond de 10 k€ du tribunal |
+| **Relances de factures automatiques** | Connecteurs Sage + EBP, score de priorité, moteur de relances, juge qualité | 2 158 factures échues (1,77 M€) mises en file, dont 895 jamais relancées, avec un brouillon par niveau |
+| **App terrain vocale** (`/terrain`) | Capture vocale, rapport, tarification et contrats, garanties | Le technicien parle ; rapport structuré et reçu calculé au tarif 2026 et selon son contrat, facturable le jour même |
 
 ## Comment ça marche
 
 ```mermaid
 flowchart LR
-  subgraph Données["Données Brévane"]
-    CSV["20 exports CSV/JSONL<br/>Paris (Sellsy, Sage, app)<br/>Lyon (EBP, papier)"] --> ETL["build_db.py<br/>normalise et réunit"]
-    ETL --> DB[("SQLite<br/>brevane.db")]
-    DOCS["13 notes + 15 entretiens"] --> DB
+  subgraph Sources["Outils de l'entreprise"]
+    S1["Sage · EBP · Sellsy"] --> DB
+    S2["Aircall · Outlook · Teams"] --> DB
+    S3["App terrain · bons papier · Excel · documents"] --> DB[("Base unifiée<br/>Paris + Lyon")]
   end
-  subgraph Forge["Forge (Next.js sur Vercel)"]
-    D["Diagnostic<br/>Claude Sonnet 5.5<br/>SQL en lecture seule"] --> P["Propositions<br/>gain, levier, sources"]
-    P --> H{"Validation<br/>humaine"}
-    H --> B["Build<br/>écrit les outils SQL<br/>et la fiche de l'agent"]
-    B --> T["Tests<br/>agent + juge IA<br/>Claude Haiku 5.5"]
-    T -- échec --> B
-    T -- réussi --> S["Équipe IA"]
+  DB --> E["Exploration<br/>Claude Sonnet 5.5 + SQL"]
+  E --> O["Thèse, premiers principes,<br/>angles morts, plan 90 jours<br/>Claude Opus 5.5"]
+  O --> CEO{"Le CEO valide<br/>(ou autopilote)"}
+  CEO --> B["Assemblage de briques<br/>réglées par l'IA"]
+  subgraph Briques["Bibliothèque de briques"]
+    L1["Prévision"] 
+    L2["Optimiseur"]
+    L3["Relances"]
+    L4["Voix + rapport"]
+    L5["Tarification"]
+    L6["Banc de test"]
   end
-  DB --> D
-  DB --> B
-  S --> C["Console<br/>voix fr-FR (Web Speech)<br/>ou chat"]
-  C --> J["Journal des actions"]
+  Briques --> B
+  B --> T["Tests sur l'historique"]
+  T -- échec --> B
+  T -- réussi --> P["En production<br/>kit camion · relances · app terrain"]
 ```
 
 ## Comment nous avons construit avec l'IA

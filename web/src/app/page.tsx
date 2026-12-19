@@ -303,7 +303,7 @@ function VisUnderstand({ on }: { on: boolean }) {
       <div className="rounded-2xl border border-line bg-white p-5">
         <p className="text-[12px] font-semibold uppercase tracking-wider text-muted">Ce que l’équipe croit</p>
         <p className="mt-2 text-[17px] text-muted line-through decoration-[#ff3b30]/60 decoration-2">
-          « Les techniciens manquent de formation. »
+          « On règle 9 pannes sur 10 au premier passage. »
         </p>
       </div>
       <div
@@ -312,7 +312,7 @@ function VisUnderstand({ on }: { on: boolean }) {
       >
         <p className="text-[12px] font-semibold uppercase tracking-wider text-[#a98bff]">Ce que montrent les données</p>
         <p className="mt-2 text-[20px] font-semibold leading-snug tracking-tight">
-          85 % des échecs viennent d’une pièce absente du camion.
+          66 % seulement. Et 85 % des échecs viennent d’une pièce absente du camion.
         </p>
         <p className="mt-3 text-[12px] text-white/50">Source · 54 000 interventions croisées avec le stock</p>
       </div>
@@ -762,9 +762,9 @@ function CaseStudy() {
             <div className="h-full rounded-3xl border border-white/10 bg-white/[0.04] p-7">
               <div className="flex h-28 flex-col justify-center gap-2.5">
                 {[
-                  { d: "J+1", t: "Facture envoyée" },
-                  { d: "J+15", t: "Relance douce" },
-                  { d: "J+30", t: "Appel programmé" },
+                  { d: "J+5", t: "Rappel courtois" },
+                  { d: "J+30", t: "Relance ferme" },
+                  { d: "J+45", t: "Mise en demeure" },
                 ].map((r, i) => (
                   <div key={r.d} className="flex items-center gap-3 text-[13px]">
                     <span className="w-10 font-mono text-white/40">{r.d}</span>
