@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { AgentSpec, Opportunity, FEvent, TestCase, Action, Diagnostic, BuiltSystem } from "@/lib/factory";
 import { Connect } from "./connect";
 import { streamEvents, load, save, eur } from "@/lib/client";
@@ -8,6 +9,7 @@ import seedAgents from "@/data/seed-agents.json";
 import seedDiag from "@/data/seed-diagnostic.json";
 import { AgentConsole } from "./console";
 import { Avatar } from "./ui";
+import { Bob, Brick } from "@/components/pixel";
 
 type Tab = "diagnostic" | "equipe" | "journal";
 type Feed = { id: number; kind: string; label: string; detail?: string };
@@ -125,8 +127,7 @@ export default function Home() {
       <nav className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
           <div className="flex items-center gap-3">
-            <Logo />
-            <span className="text-[16px] font-semibold tracking-tight">Forge</span>
+            <Link href="/" className="flex items-center gap-2"><Bob scale={2} /><span className="font-pixel text-[20px] font-bold">bob</span></Link>
             <span className="hidden rounded-full border border-line px-2.5 py-0.5 text-[12px] text-muted sm:inline">Brévane Froid &amp; Cuisine</span>
           </div>
           <div className="flex gap-1 text-[13px]">
@@ -144,16 +145,17 @@ export default function Home() {
         {tab === "diagnostic" && connected && (
           <>
             <section className="pt-20 text-center">
-              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Espace CEO · Brévane Froid &amp; Cuisine</p>
+              <div className="mb-6 flex items-end justify-center gap-1"><Bob scale={5} /><Brick color="#d94a3d" scale={3} /><Brick color="#f2b632" scale={3} /><Brick color="#3b6fd9" scale={3} /></div>
+              <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-muted">Espace CEO · Brévane Froid &amp; Cuisine</p>
               <h1 className="mx-auto mt-4 max-w-4xl text-[46px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[72px]">
                 Bonjour Marion.<br /><span className="text-muted">Voici votre entreprise.</span>
               </h1>
-              <p className="mx-auto mt-6 max-w-xl text-[19px] leading-snug text-muted">10 sources connectées. Forge a tout lu, et propose quoi construire.</p>
+              <p className="mx-auto mt-6 max-w-xl text-[19px] leading-snug text-muted">10 sources connectées. bob a tout lu. voici ce qu'il propose de construire.</p>
               <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                 <button onClick={runDiscovery} disabled={!!busy} className="rounded-full bg-fg px-6 py-3 text-[15px] font-medium text-white transition hover:opacity-85 disabled:opacity-30">
                   {busy === "discover" ? "Diagnostic en cours…" : "Lancer le diagnostic"}
                 </button>
-                <button onClick={() => autopilot(!auto)} className={`flex items-center gap-3 rounded-full border px-5 py-3 text-[15px] font-medium transition ${auto ? "border-accent bg-[#f0f7ff] text-accent" : "border-line bg-card"}`}>
+                <button onClick={() => autopilot(!auto)} className={`flex items-center gap-3 rounded-full border px-5 py-3 text-[15px] font-medium transition ${auto ? "border-accent bg-[#e9f0d8] text-accent" : "border-line bg-card"}`}>
                   <span className={`relative h-5 w-9 rounded-full transition ${auto ? "bg-accent" : "bg-line"}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${auto ? "left-[18px]" : "left-0.5"}`} /></span>
                   Autopilote
                 </button>
@@ -204,11 +206,11 @@ export default function Home() {
         {tab === "equipe" && (
           <section className="pt-16">
             <h1 className="text-[44px] font-semibold tracking-[-0.03em]">Systèmes</h1>
-            <p className="mt-1 text-[17px] text-muted">Assemblés, testés et maintenus par Forge.</p>
+            <p className="mt-1 text-[17px] text-muted">Assemblés, testés et maintenus par BOB.</p>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {systems.map((x) => (
                 <a key={x.id} href={x.page} className="rise group rounded-3xl border border-line bg-card p-6 transition hover:-translate-y-0.5 hover:shadow-[0_16px_50px_rgba(0,0,0,0.07)]">
-                  <div className="flex items-center justify-between"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#5b8cff] to-[#8b5cf6] text-[20px] text-white">▦</div><span className="flex items-center gap-1.5 text-[12px] text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok" />En production</span></div>
+                  <div className="flex items-center justify-between"><Brick color={({ kit_camion_predictif: "#3b6fd9", relances_factures: "#f2b632", app_terrain_vocale: "#d94a3d" } as Record<string, string>)[x.kind] || "#5b8a1e"} scale={3} /><span className="flex items-center gap-1.5 text-[12px] text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok" />En production</span></div>
                   <p className="mt-5 text-[20px] font-semibold tracking-tight">{x.nom}</p>
                   <p className="text-[14px] text-muted">{x.opportunite.titre}</p>
                   <div className="mt-4 flex flex-wrap gap-1.5">{x.briques.map((b) => <span key={b} className="rounded-md border border-line px-2 py-0.5 font-mono text-[10.5px] text-muted">{b}</span>)}</div>
@@ -259,9 +261,6 @@ export default function Home() {
   );
 }
 
-function Logo() {
-  return <div className="grid h-7 w-7 place-items-center rounded-lg bg-fg"><div className="h-2.5 w-2.5 rotate-45 rounded-[3px] border-2 border-white" /></div>;
-}
 function Kpi({ v, l }: { v: string; l: string }) {
   return <div className="px-2"><p className="text-[26px] font-semibold tracking-tight tabular-nums sm:text-[32px]">{v}</p><p className="text-[12px] text-muted">{l}</p></div>;
 }
@@ -348,7 +347,7 @@ function DiagView({ diag, agents, busy, onGo }: { diag: Diag; agents: AgentSpec[
           {steps.map((s, i) => { const a0 = acc; acc += s.v; return <Bar key={i} label={s.label} from={X(a0)} to={X(acc)} value={fmtK(s.v)} tone={s.done ? "ok" : "todo"} />; })}
           <Bar label="Résultat projeté" from={X(Math.min(end, 0))} to={X(Math.max(end, 0))} value={fmtK(end)} tone={end >= 0 ? "ok" : "bad"} strong />
         </div>
-        {cash > 0 && <p className="mt-6 rounded-2xl bg-[#f0f7ff] px-5 py-4 text-[15px]"><span className="font-semibold text-accent">+{Math.round(cash / 1000).toLocaleString("fr-FR")} k€ de trésorerie</span> libérés en plus, par l&apos;encaissement de l&apos;encours (hors résultat).</p>}
+        {cash > 0 && <p className="mt-6 rounded-2xl bg-[#e9f0d8] px-5 py-4 text-[15px]"><span className="font-semibold text-accent">+{Math.round(cash / 1000).toLocaleString("fr-FR")} k€ de trésorerie</span> libérés en plus, par l&apos;encaissement de l&apos;encours (hors résultat).</p>}
         <p className="mt-4 text-[12px] text-muted">Vert plein : agent en poste. Vert clair : initiative à construire. Gains estimés prudemment à partir des données.</p>
       </section>
 
@@ -398,7 +397,7 @@ function PlanCard({ o, onGo, disabled }: { o: Opportunity; onGo: () => void; dis
       </div>
       <p className="mt-2 text-[14px] text-muted">{o.probleme}</p>
       <div className="mt-5 flex items-center gap-3">
-        <Avatar name={o.solution.nom_agent} small />
+        <Brick color={({ kit_camion_predictif: "#3b6fd9", relances_factures: "#f2b632", app_terrain_vocale: "#d94a3d" } as Record<string, string>)[o.systeme || ""] || "#5b8a1e"} scale={2} />
         <div className="min-w-0 flex-1"><p className="text-[14px] font-medium leading-tight">{o.systeme && o.systeme !== "agent" ? ({ kit_camion_predictif: "Modèle prédictif", relances_factures: "Automatisation", app_terrain_vocale: "App terrain vocale" } as Record<string, string>)[o.systeme] : "Agent IA"}</p><p className="truncate text-[12px] text-muted">{o.solution.role}</p></div>
       </div>
       <p className="mt-3 text-[12px] text-muted">Responsable : {o.responsable || o.utilisateur} · {o.levier} · {o.effort_jours} j</p>
@@ -421,7 +420,7 @@ function OppRow({ o, i, onGo, disabled }: { o: Opportunity; i: number; onGo: () 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[19px] font-semibold tracking-tight">{o.titre}</h3>
-            {o.levier && <span className="rounded-full bg-[#f0f7ff] px-2 py-0.5 text-[11px] font-medium text-accent">{o.levier}</span>}
+            {o.levier && <span className="rounded-full bg-[#e9f0d8] px-2 py-0.5 text-[11px] font-medium text-accent">{o.levier}</span>}
           </div>
           <p className="mt-1 text-[14px] text-muted">{o.probleme}</p>
         </div>

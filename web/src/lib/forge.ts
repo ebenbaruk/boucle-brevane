@@ -35,12 +35,12 @@ export async function buildSystem(opp: Opportunity, emit: (e: FEvent) => void) {
     emit({ t: "spec", spec: { outils: outils.slice(0, i + 1) } });
   }
 
-  // Forge règle les briques pour Brévane
+  // BOB règle les briques pour Brévane
   emit({ t: "step", kind: "think", label: "Je règle les briques sur les données de Brévane" });
   const r = await generateText({
     model: SMART,
     providerOptions: { anthropic: { thinking: { type: "disabled" } } },
-    instructions: `Tu es Forge, l'AI Factory de Brévane Froid & Cuisine (froid commercial, Paris et Lyon, procédure de sauvegarde : pas d'investissement > 10 k€). Tu règles un système assemblé à partir de briques testées. Réglages prudents, en français.`,
+    instructions: `Tu es BOB, l'AI Factory de Brévane Froid & Cuisine (froid commercial, Paris et Lyon, procédure de sauvegarde : pas d'investissement > 10 k€). Tu règles un système assemblé à partir de briques testées. Réglages prudents, en français.`,
     prompt: `Système : ${bp.nom}\nInitiative validée par le CEO : ${JSON.stringify(opp)}\nRéglages par défaut : ${JSON.stringify(kind === "kit_camion_predictif" ? KIT_DEFAULT : kind === "relances_factures" ? RELANCE_DEFAULT : {})}`,
     tools: { configurer: tool({ description: "Règle le système.", inputSchema: SCHEMAS[kind] }) },
     toolChoice: { type: "tool", toolName: "configurer" },

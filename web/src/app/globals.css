@@ -1,13 +1,18 @@
 @import "tailwindcss";
 
+/* BOB : thème pixel, crème et bleu nuit */
 :root {
-  --bg: #fbfbfd;
-  --card: #ffffff;
-  --fg: #1d1d1f;
-  --muted: #6e6e73;
-  --line: #e8e8ed;
-  --accent: #0071e3;
-  --ok: #1a8f3c;
+  --bg: #f3f1e4;
+  --card: #fbfaf3;
+  --fg: #1e2433;
+  --muted: #5d6170;
+  --line: #1e2433;
+  --accent: #5b8a1e;
+  --ok: #3f7d20;
+  --brick-red: #d94a3d;
+  --brick-yellow: #f2b632;
+  --brick-blue: #3b6fd9;
+  --brick-green: #5b8a1e;
 }
 
 @theme inline {
@@ -18,20 +23,50 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-ok: var(--ok);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, Arial, sans-serif;
-  --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --color-brick-red: var(--brick-red);
+  --color-brick-yellow: var(--brick-yellow);
+  --color-brick-blue: var(--brick-blue);
+  --color-brick-green: var(--brick-green);
+  --font-sans: var(--font-gr), ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: var(--font-px), ui-monospace, monospace;
+  --font-mono: var(--font-px), ui-monospace, monospace;
 }
 
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-sans);
+  font-family: var(--font-gr), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Titres en police pixel partout */
+h1, h2, h3 { font-family: var(--font-px), monospace; letter-spacing: -0.01em; }
+
+/* Cadre pixel : bord 2px et coins crantés */
+.px-box {
+  position: relative;
+  background: var(--card);
+  border: 2px solid var(--line);
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+.px-btn {
+  font-family: var(--font-px), monospace;
+  border: 2px solid var(--line);
+  box-shadow: 0 3px 0 var(--line);
+  transition: transform .08s, box-shadow .08s;
+}
+.px-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--line); }
+.pixelated { image-rendering: pixelated; }
+
+/* Les cartes existantes de l'app prennent le style pixel */
+.rounded-3xl, .rounded-2xl, .rounded-xl, .rounded-full, .rounded-lg, .rounded-md { border-radius: 2px !important; }
+button.bg-fg, a.bg-fg, button.bg-accent, a.bg-accent { box-shadow: 0 3px 0 #1e2433; border: 2px solid #1e2433; font-family: var(--font-px), monospace; }
+.border-line { border-color: rgba(30, 36, 51, 0.9) !important; }
+.border { border-width: 2px; }
+
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(0, 113, 227, 0.35); }
-  100% { box-shadow: 0 0 0 10px rgba(0, 113, 227, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(91, 138, 30, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(91, 138, 30, 0); }
 }
 .pulse { animation: pulse-ring 1.4s ease-out infinite; }
 
@@ -39,7 +74,7 @@ body {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-.rise { animation: rise 0.35s ease-out both; }
+.rise { animation: rise 0.35s steps(4) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .pulse, .rise { animation: none; }

@@ -29,9 +29,9 @@ export default function Kit() {
             <Stat v={d.plan.achats_eur.toLocaleString("fr-FR") + " €"} l={`d'achats cette semaine, plafond ${d.config.budget_eur.toLocaleString("fr-FR")} € respecté`} />
           </div>
           <div className="mt-6 rounded-3xl border border-line bg-card p-6">
-            <p className="text-[13px] text-muted">Test sur l&apos;historique : modèle appris avant le {new Date(d.config.date_coupure).toLocaleDateString("fr-FR")}, rejoué sur {d.backtest.revisites_testees.toLocaleString("fr-FR")} revisites suivantes. Paramètres choisis par Forge : top {d.config.top_k} pièces par marque et type de machine, seuil {pct(d.config.seuil_proba)}.</p>
+            <p className="text-[13px] text-muted">Test sur l&apos;historique : modèle appris avant le {new Date(d.config.date_coupure).toLocaleDateString("fr-FR")}, rejoué sur {d.backtest.revisites_testees.toLocaleString("fr-FR")} revisites suivantes. Paramètres choisis par BOB : top {d.config.top_k} pièces par marque et type de machine, seuil {pct(d.config.seuil_proba)}.</p>
             <div className="mt-4 space-y-2">
-              {[["Modèle Forge", d.backtest.taux_modele, "bg-accent"], ["Kit camion 2019", d.backtest.taux_kit_2019, "bg-line"]].map(([l, v, c]) => (
+              {[["Modèle BOB", d.backtest.taux_modele, "bg-accent"], ["Kit camion 2019", d.backtest.taux_kit_2019, "bg-line"]].map(([l, v, c]) => (
                 <div key={l as string} className="grid grid-cols-[140px_1fr_50px] items-center gap-3 text-[13px]"><p>{l as string}</p><div className="h-6 rounded-md bg-[#f2f2f5]"><div className={`h-6 rounded-md ${c}`} style={{ width: `${(v as number) * 100}%` }} /></div><p className="text-right font-mono">{pct(v as number)}</p></div>
               ))}
             </div>

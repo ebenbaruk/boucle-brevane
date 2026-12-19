@@ -55,7 +55,7 @@ export default function Terrain() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col bg-[#f2f2f7] px-5 pb-10 pt-6">
       <div className="flex items-center justify-between">
-        <a href="/app" className="text-[14px] text-accent">‹ Forge</a>
+        <a href="/app" className="text-[14px] text-accent">‹ BOB</a>
         <p className="text-[13px] font-semibold">Brévane · Terrain</p>
         <span className="w-12" />
       </div>

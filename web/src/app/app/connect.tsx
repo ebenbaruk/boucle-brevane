@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { LOGO } from "@/components/pixel";
 
 type Src = { id: string; nom: string; quoi: string; mono: string; c1: string; c2: string; key?: string };
+const DOMAINS: Record<string, string> = {"sage": "sage.com", "ebp": "ebp.com", "sellsy": "sellsy.com", "aircall": "aircall.io", "outlook": "outlook.com", "teams": "teams.microsoft.com", "terrain": "", "papier": "", "excel": "microsoft.com/excel", "docs": "", "salesforce": "salesforce.com", "sap": "sap.com", "slack": "slack.com", "hubspot": "hubspot.com"};
 const SOURCES: Src[] = [
   { id: "sage", nom: "Sage 100", quoi: "Factures Paris", mono: "S", c1: "#00d639", c2: "#00a82d", key: "sage" },
   { id: "ebp", nom: "EBP", quoi: "Clients et factures Lyon", mono: "E", c1: "#ff7a1a", c2: "#e0560b", key: "ebp" },
@@ -39,7 +41,7 @@ export function Connect({ onDone }: { onDone: (live: boolean) => void }) {
   return (
     <section className="pt-16 text-center">
       <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">Étape 1 · Connecter</p>
-      <h1 className="mx-auto mt-4 max-w-3xl text-[44px] font-semibold leading-[1.03] tracking-[-0.035em] sm:text-[64px]">Branchez Forge sur toute l&apos;entreprise.</h1>
+      <h1 className="mx-auto mt-4 max-w-3xl text-[44px] font-semibold leading-[1.03] tracking-[-0.035em] sm:text-[64px]">branchez bob sur toute l&apos;entreprise.</h1>
       <p className="mx-auto mt-5 max-w-lg text-[18px] text-muted">Il lit vos outils tels qu&apos;ils sont. Paris et Lyon, même s&apos;ils ne se parlent pas.</p>
 
       <div className="mx-auto mt-12 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
@@ -50,7 +52,12 @@ export function Connect({ onDone }: { onDone: (live: boolean) => void }) {
           return (
             <div key={s.id} className={`rounded-2xl border bg-card p-4 text-left transition duration-500 ${on ? "border-ok/40 shadow-[0_10px_30px_rgba(26,143,60,0.10)]" : "border-line"} ${off ? "opacity-45" : ""}`}>
               <div className="flex items-center justify-between">
-                <div className="grid h-9 w-9 place-items-center rounded-xl text-[12px] font-bold text-white" style={{ background: `linear-gradient(135deg, ${s.c1}, ${s.c2})` }}>{s.mono}</div>
+                {DOMAINS[s.id] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={LOGO(DOMAINS[s.id])} alt={s.nom} width={36} height={36} className="h-9 w-9 rounded-md" />
+                ) : (
+                  <div className="grid h-9 w-9 place-items-center text-[12px] font-bold text-white" style={{ background: `linear-gradient(135deg, ${s.c1}, ${s.c2})` }}>{s.mono}</div>
+                )}
                 {v === "wait" && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-accent" />}
                 {on && <span className="text-[13px] text-ok">✓</span>}
               </div>
