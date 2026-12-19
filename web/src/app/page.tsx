@@ -2,40 +2,40 @@
 
 import Link from "next/link";
 import { Bob, Brick, LOGO } from "@/components/pixel";
-import { BrickAssembler } from "@/components/landing/BrickAssembler";
-import { Counter, LANDING_CSS, Reveal, Tag } from "@/components/landing/fx";
-import { HeroScene } from "@/components/landing/HeroScene";
-import { Loop } from "@/components/landing/Loop";
+import { BrickAssembler } from "@/components/landing-fr/BrickAssembler";
+import { Counter, LANDING_CSS, Reveal, Tag } from "@/components/landing-fr/fx";
+import { HeroScene } from "@/components/landing-fr/HeroScene";
+import { Loop } from "@/components/landing-fr/Loop";
 
 const RED = "#d94a3d", YEL = "#f2b632", BLU = "#3b6fd9", GRN = "#5b8a1e";
 
 const STEPS = [
-  { n: "01", t: "Connect", d: "BOB plugs into all your tools and reads everything.", c: BLU },
-  { n: "02", t: "Understand", d: "He reasons from first principles and finds the real bottlenecks.", c: YEL },
-  { n: "03", t: "Decide", d: "You pick what matters, together. You, and only you, decide.", c: RED },
-  { n: "04", t: "Build", d: "He assembles tested bricks into real software.", c: GRN },
-  { n: "05", t: "Run", d: "He tests on your history, ships to production, and maintains it.", c: BLU },
+  { n: "01", t: "Connecter", d: "BOB se branche à tous tes outils et lit tout.", c: BLU },
+  { n: "02", t: "Comprendre", d: "Il raisonne en premiers principes et trouve les vrais goulots.", c: YEL },
+  { n: "03", t: "Décider", d: "Tu choisis avec lui ce qui compte. Toi, et seulement toi.", c: RED },
+  { n: "04", t: "Construire", d: "Il assemble des briques testées en vrais logiciels.", c: GRN },
+  { n: "05", t: "Opérer", d: "Il teste sur l'historique, met en production, maintient.", c: BLU },
 ];
 
 const FAMILIES = [
-  { k: "connect", c: BLU },
-  { k: "predict", c: YEL },
-  { k: "act", c: RED },
-  { k: "control", c: GRN },
+  { k: "connecter", c: BLU },
+  { k: "prévoir", c: YEL },
+  { k: "agir", c: RED },
+  { k: "contrôler", c: GRN },
 ];
 
 const BRICKS = [
-  { n: "Connectors", d: "ERP, CRM, accounting, phone, email.", c: BLU },
-  { n: "Demand forecasting", d: "What you will need, and when.", c: YEL },
-  { n: "Stock optimizer", d: "The right stock, in the right place.", c: YEL },
-  { n: "Warranty detector", d: "What you should not be paying for.", c: YEL },
-  { n: "Follow-up engine", d: "Every overdue invoice, chased.", c: RED },
-  { n: "Voice capture", d: "One button, the technician's voice.", c: RED },
-  { n: "Field report", d: "Clean, complete, signed.", c: RED },
-  { n: "Pricing & contracts", d: "The right price, the right contract.", c: RED },
-  { n: "Conversational agent", d: "Answers, follows up, explains.", c: RED },
-  { n: "History test bench", d: "Replays the past before anything ships.", c: GRN },
-  { n: "Quality judge", d: "Checks every output.", c: GRN },
+  { n: "Connecteurs", d: "ERP, CRM, compta, téléphonie, mails.", c: BLU },
+  { n: "Prévision de demande", d: "Ce dont tu auras besoin, et quand.", c: YEL },
+  { n: "Optimiseur de stock", d: "Le bon stock, au bon endroit.", c: YEL },
+  { n: "Détecteur de garanties", d: "Ce qui ne devrait pas être payé par toi.", c: YEL },
+  { n: "Moteur de relances", d: "Chaque facture échue, relancée.", c: RED },
+  { n: "Capture vocale terrain", d: "Un bouton, la voix du technicien.", c: RED },
+  { n: "Rapport d'intervention", d: "Propre, complet, signé.", c: RED },
+  { n: "Tarification et contrats", d: "Le bon prix, le bon contrat.", c: RED },
+  { n: "Agent conversationnel", d: "Répond, relance, explique.", c: RED },
+  { n: "Banc de test historique", d: "Rejoue le passé avant la prod.", c: GRN },
+  { n: "Juge qualité", d: "Vérifie chaque sortie.", c: GRN },
 ];
 
 const TOOLS = [
@@ -53,7 +53,7 @@ const TOOLS = [
   { n: "Google Sheets", d: "google.com/sheets" },
 ];
 
-function Cta({ className = "", children = "launch the demo" }: { className?: string; children?: string }) {
+function Cta({ className = "", children = "lancer la démo" }: { className?: string; children?: string }) {
   return (
     <Link href="/app" className={`px-btn inline-flex items-center gap-2 bg-accent px-5 py-3 text-[17px] lowercase text-white ${className}`}>
       {children}
@@ -98,42 +98,45 @@ export default function Landing() {
       {/* Navigation */}
       <nav className="fixed inset-x-3 top-3 z-50 mx-auto max-w-6xl">
         <div className="px-box flex items-center justify-between gap-3 px-3 py-2">
-          <Link href="/" className="flex items-center gap-2" aria-label="bob, home">
+          <Link href="/" className="flex items-center gap-2" aria-label="bob, accueil">
             <span className="block h-[22px] w-[36px] overflow-hidden">
               <Bob scale={2} />
             </span>
             <span className="font-pixel text-[24px] leading-none">bob</span>
           </Link>
           <div className="hidden items-center gap-6 text-[15px] lowercase md:flex">
-            <a href="#boucle" className="hover:text-accent">the loop</a>
-            <a href="#methode" className="hover:text-accent">method</a>
-            <a href="#pricing" className="hover:text-accent">pricing</a>
-            <a href="#outils" className="hover:text-accent">tools</a>
-            <a href="#cas" className="hover:text-accent">case study</a>
-            <a href="#briques" className="hover:text-accent">bricks</a>
+            <a href="#boucle" className="hover:text-accent">la boucle</a>
+            <a href="#methode" className="hover:text-accent">méthode</a>
+            <a href="#outils" className="hover:text-accent">outils</a>
+            <a href="#cas" className="hover:text-accent">cas réel</a>
+            <a href="#briques" className="hover:text-accent">briques</a>
+            <a href="#prix" className="hover:text-accent">prix</a>
           </div>
-          <Link href="/app" className="px-btn bg-accent px-3 py-1.5 text-[15px] lowercase text-white">
-            launch the demo
-          </Link>
+          <div className="flex items-center gap-2">
+            <span className="px-box flex font-pixel text-[13px]"><span className="bg-fg px-2 py-1 text-white">FR</span><Link href="/en" className="px-2 py-1 hover:text-accent">EN</Link></span>
+            <Link href="/app" className="px-btn bg-accent px-3 py-1.5 text-[15px] lowercase text-white">
+              lancer la démo
+            </Link>
+          </div>
         </div>
       </nav>
 
-      {/* Hero: pixel art construction site */}
+      {/* Héros : chantier en pixel art */}
       <HeroScene>
         <div className="mx-auto max-w-6xl px-5 pt-28 sm:pt-32">
           <div className="px-box bg-card/95 p-6 sm:w-[56%] sm:p-8">
             <Tag tone="light" className="rise">
               <span className="bob-blink inline-block h-2 w-2 bg-accent" />
-              ai factory for the ceo
+              ai factory pour le ceo
             </Tag>
-            <h1 className="rise mt-5 text-[46px] leading-[0.92] sm:text-[60px] lg:text-[76px]">BOB builds your company.</h1>
+            <h1 className="rise mt-5 text-[46px] leading-[0.92] sm:text-[60px] lg:text-[76px]">BOB construit ton entreprise.</h1>
             <p className="rise mt-5 max-w-[44ch] text-[17px] leading-relaxed sm:text-[19px]">
-              Your AI engineer. He digs through your company and tells you what to do. You decide. He builds, tests and ships. Then he does it again.
+              Ton ingénieur IA. Il fouille ta boîte, te propose quoi faire. Tu décides. Il construit, teste et livre. Puis il recommence.
             </p>
             <div className="rise mt-7 flex flex-wrap items-center gap-3">
               <Cta />
               <a href="#boucle" className="px-btn bg-card px-5 py-3 text-[17px] lowercase">
-                see the loop
+                voir la boucle
               </a>
             </div>
           </div>
@@ -142,16 +145,16 @@ export default function Landing() {
 
       <Loop />
 
-      {/* The bottleneck */}
+      {/* Le goulot */}
       <section className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
         <SectionHead
-          tag="the problem"
-          title="The bottleneck is people."
-          sub="Transforming a company with AI takes forward deployed engineers today. Rare, expensive, and gone in a few months. BOB does their job, and he stays."
+          tag="le problème"
+          title="Le goulot, c'est l'humain."
+          sub="Transformer une entreprise avec l'IA demande aujourd'hui des forward deployed engineers. Rares, chers, de passage. BOB fait leur travail, et il reste."
         />
         <div className="grid gap-5 md:grid-cols-2">
           <Reveal className="px-box p-6 sm:p-8">
-            <Tag tone="dark">before</Tag>
+            <Tag tone="dark">avant</Tag>
             <div className="my-6 flex items-end gap-1 opacity-50 grayscale">
               <Brick color={RED} studs={2} scale={4} />
               <span className="mb-1 rotate-12">
@@ -159,13 +162,13 @@ export default function Landing() {
               </span>
             </div>
             <ul className="space-y-2 text-[17px]">
-              <li>Rare engineers you wait months for.</li>
-              <li>Toy agents that break on their own.</li>
-              <li>Nobody left to maintain it once they are gone.</li>
+              <li>Des ingénieurs rares, qu&apos;on attend des mois.</li>
+              <li>Des agents gadgets, qui cassent seuls.</li>
+              <li>Personne pour maintenir après leur départ.</li>
             </ul>
           </Reveal>
           <Reveal className="px-box p-6 sm:p-8" delay={120}>
-            <Tag tone="green">with bob</Tag>
+            <Tag tone="green">avec bob</Tag>
             <div className="my-6 flex flex-col-reverse items-start">
               <Brick color={BLU} studs={4} scale={4} />
               <span className="-mb-2 ml-6 block">
@@ -176,18 +179,18 @@ export default function Landing() {
               </span>
             </div>
             <ul className="space-y-2 text-[17px]">
-              <li>A builder plugged into the whole company.</li>
-              <li>Real software, built on bricks that are already tested.</li>
-              <li>Tested, shipped to production, maintained by BOB.</li>
+              <li>Un bâtisseur branché à toute l&apos;entreprise.</li>
+              <li>De vrais logiciels, sur des briques déjà testées.</li>
+              <li>Testés, mis en production, maintenus par BOB.</li>
             </ul>
           </Reveal>
         </div>
       </section>
 
-      {/* Method in 5 steps */}
+      {/* Méthode en 5 étapes */}
       <section id="methode" className="border-y-2 border-fg bg-card">
         <div className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
-          <SectionHead tag="the method" title="Five steps. One at a time." />
+          <SectionHead tag="la méthode" title="Cinq étapes. Une marche à la fois." />
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
             {STEPS.map((s, i) => (
               <Reveal as="li" key={s.n} delay={i * 110} className="flex flex-col">
@@ -209,9 +212,9 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Connected tools */}
+      {/* Outils connectés */}
       <section id="outils" className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
-        <SectionHead tag="step 1 · connect" title="He plugs into everything." sub="Your tools are already talking. BOB listens to all of them at once." />
+        <SectionHead tag="étape 1 · connecter" title="Il se branche à tout." sub="Tes outils parlent déjà. BOB les écoute tous en même temps." />
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
           {TOOLS.map((t, i) => (
             <Reveal key={t.d} delay={i * 50}>
@@ -221,7 +224,7 @@ export default function Landing() {
                 <span className="text-center text-[13px] lowercase">{t.n}</span>
                 <span className="flex items-center gap-1 font-pixel text-[11px] lowercase text-accent">
                   <span className="bob-blink inline-block h-1.5 w-1.5 bg-accent" style={{ animationDelay: `${i * 0.08}s` }} />
-                  connected
+                  connecté
                 </span>
               </div>
             </Reveal>
@@ -229,23 +232,23 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Brevane case study */}
+      {/* Cas Brévane */}
       <section id="cas" className="border-y-2 border-fg" style={{ background: "#1e2433", color: "#f3f1e4" }}>
         <div className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
           <Reveal className="mb-12 max-w-3xl">
-            <Tag tone="yellow">step 2 · understand</Tag>
-            <h2 className="mt-4 text-[40px] leading-[0.95] sm:text-[64px]">Brévane Froid &amp; Cuisine, through BOB&apos;s eyes.</h2>
+            <Tag tone="yellow">étape 2 · comprendre</Tag>
+            <h2 className="mt-4 text-[40px] leading-[0.95] sm:text-[64px]">Brévane Froid &amp; Cuisine, vue par BOB.</h2>
             <p className="mt-4 max-w-[54ch] text-[17px] leading-relaxed opacity-75 sm:text-[19px]">
-              A 150-person company. Commercial refrigeration repair in Paris and Lyon. In court-supervised safeguard proceedings.
+              PME de 150 personnes. Réparation de froid commercial, Paris et Lyon. En procédure de sauvegarde.
             </p>
           </Reveal>
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              { v: <Counter to={310000} />, l: "rows read across 10 sources" },
-              { v: <Counter to={54000} />, l: "service calls analyzed" },
-              { v: <Counter to={2252} />, l: "service calls in Lyon never invoiced" },
-              { v: <Counter to={3.47} decimals={2} prefix="€" suffix="M" />, l: "in receivables" },
+              { v: <Counter to={310000} />, l: "lignes lues sur 10 sources" },
+              { v: <Counter to={54000} />, l: "interventions analysées" },
+              { v: <Counter to={2252} />, l: "interventions à Lyon jamais facturées" },
+              { v: <Counter to={3.47} decimals={2} suffix=" M€" />, l: "de créances" },
             ].map((s, i) => (
               <Reveal key={i} delay={i * 90}>
                 <div className="px-box h-full p-4 text-fg sm:p-5">
@@ -259,32 +262,32 @@ export default function Landing() {
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             <Reveal>
               <div className="px-box h-full space-y-4 p-5 text-fg sm:p-6">
-                <h3 className="text-[24px] leading-tight">Breakdowns fixed on the first visit</h3>
-                <PixelBar value={90} max={100} color="#9aa1ad" label="what the dispatcher thinks" note="90%" />
-                <PixelBar value={66} max={100} color={RED} label="reality" note="66%" />
+                <h3 className="text-[24px] leading-tight">Pannes réglées au premier passage</h3>
+                <PixelBar value={90} max={100} color="#9aa1ad" label="ce que croit le planificateur" note="90 %" />
+                <PixelBar value={66} max={100} color={RED} label="la réalité" note="66 %" />
                 <p className="text-[15px] leading-snug">
-                  <span className="font-pixel text-[20px] text-[#d94a3d]">85%</span> of failures come down to a part missing from the van.
+                  <span className="font-pixel text-[20px] text-[#d94a3d]">85 %</span> des échecs viennent d&apos;une pièce absente du camion.
                 </p>
               </div>
             </Reveal>
             <Reveal delay={120}>
               <div className="px-box h-full space-y-4 p-5 text-fg sm:p-6">
-                <h3 className="text-[24px] leading-tight">Days to get paid</h3>
-                <PixelBar value={50} max={80} color="#9aa1ad" label="what the CFO thinks" note="50 days" />
-                <PixelBar value={75} max={80} color={RED} label="reality" note="75 days" />
-                <p className="text-[15px] leading-snug">Nobody was lying. The numbers were scattered across 10 sources.</p>
+                <h3 className="text-[24px] leading-tight">Jours pour être payé</h3>
+                <PixelBar value={50} max={80} color="#9aa1ad" label="ce que croit la DAF" note="50 j" />
+                <PixelBar value={75} max={80} color={RED} label="la réalité" note="75 j" />
+                <p className="text-[15px] leading-snug">Personne ne mentait : les chiffres étaient éclatés dans 10 sources.</p>
               </div>
             </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Brick library */}
+      {/* Bibliothèque de briques */}
       <section id="briques" className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
         <SectionHead
-          tag="the library"
-          title="Bricks, already tested."
-          sub="Our job: design solid, maintainable, customizable bricks. BOB's job: assemble them for your company."
+          tag="la bibliothèque"
+          title="Des briques déjà testées."
+          sub="Notre métier : concevoir des briques solides, maintenables, personnalisables. Celui de BOB : les assembler pour ton entreprise."
         />
         <div className="mb-6 flex flex-wrap gap-2">
           {FAMILIES.map((f) => (
@@ -306,57 +309,57 @@ export default function Landing() {
           ))}
           <Reveal delay={210}>
             <div className="flex h-full flex-col justify-center gap-2 border-2 border-dashed border-fg/40 p-4 text-[14px] text-muted">
-              <span className="font-pixel text-[19px] text-fg">+ your brick</span>
-              BOB can also create a new one, or train a model.
+              <span className="font-pixel text-[19px] text-fg">+ ta brique</span>
+              BOB peut aussi en créer une nouvelle, ou entraîner un modèle.
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* Assembly */}
+      {/* Assemblage */}
       <section className="border-y-2 border-fg bg-card">
         <div className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
           <SectionHead
-            tag="steps 4 and 5 · build, run"
-            title="One brick alone does nothing."
-            sub="Put together, they become software. Here are the three systems BOB built for Brévane."
+            tag="étapes 4 et 5 · construire, opérer"
+            title="Une brique seule ne fait rien."
+            sub="Assemblées, elles font un logiciel. Voici les trois systèmes que BOB a construits pour Brévane."
           />
           <BrickAssembler />
         </div>
       </section>
 
-      {/* Pricing */}
-      <section id="pricing" className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
-        <SectionHead tag="pricing" title="Free to start. Under €10k to build." sub="We sell what a team of forward deployed engineers would deliver, at a price any CEO can sign alone." />
+      {/* Prix */}
+      <section id="prix" className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
+        <SectionHead tag="prix" title="Gratuit pour commencer. Moins de 10 k€ pour construire." sub="On vend ce que livrerait une équipe de forward deployed engineers, à un prix qu'un CEO peut signer seul." />
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           <div className="px-box p-7">
-            <p className="font-pixel text-[14px] lowercase text-muted">1 · diagnosis</p>
-            <p className="mt-3 text-[44px] font-bold tracking-tight">Free</p>
-            <p className="text-[15px] text-muted">in 48 hours</p>
-            <p className="mt-5 text-[15px] leading-relaxed">Bob connects to your tools and shows you the thesis, the blind spots and every leak, in euros, with sources. You see the money before you pay anything.</p>
+            <p className="font-pixel text-[14px] lowercase text-muted">1 · diagnostic</p>
+            <p className="mt-3 text-[44px] font-bold tracking-tight">Gratuit</p>
+            <p className="text-[15px] text-muted">en 48 heures</p>
+            <p className="mt-5 text-[15px] leading-relaxed">Bob se branche sur tes outils et te montre la thèse, les angles morts et chaque fuite, en euros, avec les sources. Tu vois l&apos;argent avant de payer quoi que ce soit.</p>
           </div>
           <div className="px-box bg-[#fff8e1] p-7">
-            <p className="font-pixel text-[14px] lowercase text-muted">2 · build</p>
-            <p className="mt-3 text-[44px] font-bold tracking-tight">€9,900</p>
-            <p className="text-[15px] text-muted">one-off · your first 3 systems in 30 days</p>
-            <p className="mt-5 text-[15px] leading-relaxed">Bob builds, tests on your history and ships your first systems. Under €10k: no board, no court approval needed.</p>
+            <p className="font-pixel text-[14px] lowercase text-muted">2 · construction</p>
+            <p className="mt-3 text-[44px] font-bold tracking-tight">9 900 €</p>
+            <p className="text-[15px] text-muted">une fois · tes 3 premiers systèmes en 30 jours</p>
+            <p className="mt-5 text-[15px] leading-relaxed">Bob construit, teste sur ton historique et met en production tes premiers systèmes. Moins de 10 k€ : pas besoin de l&apos;accord du conseil ni du tribunal.</p>
           </div>
           <div className="px-box p-7">
-            <p className="font-pixel text-[14px] lowercase text-muted">3 · subscription</p>
-            <p className="mt-3 text-[44px] font-bold tracking-tight">€1,490<span className="text-[18px] font-medium text-muted"> / month</span></p>
-            <p className="text-[15px] text-muted">Bob keeps the loop running</p>
-            <p className="mt-5 text-[15px] leading-relaxed">Monitoring, maintenance, a new diagnosis every month and new systems as the company changes. Cancel anytime.</p>
+            <p className="font-pixel text-[14px] lowercase text-muted">3 · abonnement</p>
+            <p className="mt-3 text-[44px] font-bold tracking-tight">1 490 €<span className="text-[18px] font-medium text-muted"> / mois</span></p>
+            <p className="text-[15px] text-muted">Bob fait tourner la boucle</p>
+            <p className="mt-5 text-[15px] leading-relaxed">Surveillance, maintenance, un nouveau diagnostic chaque mois et de nouveaux systèmes quand l&apos;entreprise change. Sans engagement.</p>
           </div>
         </div>
-        <p className="mt-6 text-[15px] text-muted">A single forward deployed engineer costs €150k to €200k a year. Bob costs less than €28k in year one.</p>
+        <p className="mt-6 text-[15px] text-muted">Un seul forward deployed engineer coûte 150 à 200 k€ par an. Bob coûte moins de 28 k€ la première année.</p>
       </section>
 
-      {/* Final call to action */}
+      {/* Appel final */}
       <section className="relative overflow-hidden">
         <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-5 py-24 sm:py-32 md:flex-row md:items-end md:justify-between">
           <Reveal className="max-w-2xl">
-            <h2 className="text-[44px] leading-[0.92] sm:text-[80px]">Your company deserves its builder.</h2>
-            <p className="mt-5 text-[17px] text-muted sm:text-[19px]">Plug in your tools. BOB handles the rest.</p>
+            <h2 className="text-[44px] leading-[0.92] sm:text-[80px]">Ton entreprise mérite son bâtisseur.</h2>
+            <p className="mt-5 text-[17px] text-muted sm:text-[19px]">Branche tes outils. BOB s&apos;occupe du reste.</p>
             <Cta className="mt-8" />
           </Reveal>
           <Reveal delay={150} className="flex items-end gap-4">
@@ -376,7 +379,7 @@ export default function Landing() {
       <footer className="bg-fg px-5 py-6 text-bg">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-[13px] lowercase">
           <span className="font-pixel text-[18px]">bob</span>
-          <span className="opacity-70">the ai factory that builds your company, brick by brick.</span>
+          <span className="opacity-70">l&apos;ai factory qui bâtit ton entreprise, brique par brique.</span>
         </div>
       </footer>
     </main>
