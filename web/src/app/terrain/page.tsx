@@ -1,0 +1,118 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type Tech = { matricule: string; nom: string; site: string; visites: number };
+type Visit = Record<string, string | null>;
+type Result = {
+  erreur?: string;
+  rapport?: { client: string; diagnostic: string; travaux: string; pieces: { ref: string; quantite: number }[]; duree_min: number; resultat: string; suite: string };
+  recu?: { client: string; site: string; contrat: string | null; lignes: { libelle: string; montant: number; note?: string }[]; total_ht: number; tva: number; total_ttc: number; garanties: { ref: string; marque: string; avoir: number }[] };
+};
+type Rec = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> & { length: number } }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+
+const eur = (v: number) => v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+const EXEMPLE = "Je sors de chez Snack Burger Station, la vitrine Frigonord. Le régulateur était HS, je l'ai changé, une heure et quart, ça refroidit, c'est réglé.";
+
+export default function Terrain() {
+  const [techs, setTechs] = useState<Tech[]>([]);
+  const [me, setMe] = useState("E085");
+  const [visits, setVisits] = useState<Visit[]>([]);
+  const [text, setText] = useState("");
+  const [listening, setListening] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<Result | null>(null);
+  const recRef = useRef<Rec | null>(null);
+
+  useEffect(() => { fetch("/api/techniciens").then((r) => r.json()).then(setTechs).catch(() => {}); }, []);
+  useEffect(() => { fetch(`/api/terrain?m=${me}`).then((r) => r.json()).then(setVisits).catch(() => {}); }, [me]);
+
+  async function send(t: string) {
+    if (!t.trim()) return;
+    setBusy(true); setRes(null);
+    try {
+      const r = await fetch("/api/terrain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ matricule: me, transcript: t }) });
+      setRes(await r.json());
+    } catch (e) { setRes({ erreur: (e as Error).message }); }
+    setBusy(false);
+  }
+
+  function mic() {
+    if (listening) { recRef.current?.stop(); return; }
+    const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
+    const C = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!C) { setText(EXEMPLE); return; }
+    const r = new C(); r.lang = "fr-FR"; r.interimResults = true; r.continuous = true;
+    let final = "";
+    r.onresult = (e) => { final = Array.from({ length: e.results.length }, (_, i) => e.results[i][0].transcript).join(" "); setText(final); };
+    r.onend = () => { setListening(false); if (final.trim()) send(final); };
+    r.onerror = () => setListening(false);
+    recRef.current = r; setText(""); setRes(null); setListening(true); r.start();
+  }
+
+  const today = visits.filter((v) => v.date_prevue === "2026-12-01");
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col bg-[#f2f2f7] px-5 pb-10 pt-6">
+      <div className="flex items-center justify-between">
+        <a href="/app" className="text-[14px] text-accent">‹ Forge</a>
+        <p className="text-[13px] font-semibold">Brévane · Terrain</p>
+        <span className="w-12" />
+      </div>
+      <select value={me} onChange={(e) => setMe(e.target.value)} className="mt-4 w-full rounded-2xl border border-line bg-white px-4 py-3 text-[15px]">
+        {techs.map((t) => <option key={t.matricule} value={t.matricule}>{t.nom} · {t.matricule} · {t.site}</option>)}
+      </select>
+
+      <div className="mt-4 rounded-2xl bg-white p-4">
+        <p className="text-[12px] font-medium uppercase tracking-wide text-muted">Aujourd&apos;hui · {today.length} visite{today.length > 1 ? "s" : ""}</p>
+        {today.slice(0, 4).map((v) => (
+          <p key={v.planif_id} className="mt-2 text-[14px]"><span className="font-mono text-[12px] text-muted">{v.creneau?.slice(0, 5)}</span> {v.client_nom} <span className="text-muted">· {v.machine}</span></p>
+        ))}
+        {today.length === 0 && <p className="mt-2 text-[14px] text-muted">Pas de visite aujourd&apos;hui.</p>}
+      </div>
+
+      <div className="flex flex-1 flex-col items-center justify-center py-10">
+        <button onClick={mic} disabled={busy} aria-label="Dicter le rapport" className={`grid h-40 w-40 place-items-center rounded-full text-[56px] text-white shadow-[0_20px_60px_rgba(0,0,0,0.18)] transition active:scale-95 disabled:opacity-40 ${listening ? "bg-red-500 pulse" : "bg-fg"}`}>{listening ? "■" : "🎙"}</button>
+        <p className="mt-5 text-[17px] font-medium">{busy ? "Je rédige le rapport…" : listening ? "Je vous écoute" : "Appuyez et racontez"}</p>
+        <p className="mt-1 text-[13px] text-muted">Client, machine, ce que vous avez fait</p>
+        {text && <p className="mt-5 rounded-2xl bg-white px-4 py-3 text-[14px] italic text-muted">« {text} »</p>}
+        {!listening && !busy && !res && (
+          <button onClick={() => { setText(EXEMPLE); send(EXEMPLE); }} className="mt-4 text-[13px] text-accent">Essayer avec un exemple</button>
+        )}
+      </div>
+
+      {res?.erreur && <p className="rounded-2xl bg-red-50 px-4 py-3 text-[14px] text-red-700">{res.erreur}</p>}
+      {res?.rapport && res.recu && (
+        <div className="rise space-y-3">
+          <div className="rounded-2xl bg-white p-5">
+            <div className="flex items-center justify-between"><p className="text-[12px] font-medium uppercase tracking-wide text-muted">Rapport</p><span className="rounded-full bg-[#e9f6ee] px-2.5 py-0.5 text-[12px] font-medium text-ok">{res.rapport.resultat === "resolu" ? "Résolu" : res.rapport.resultat === "piece_a_commander" ? "Pièce à commander" : "Non résolu"}</span></div>
+            <p className="mt-2 text-[17px] font-semibold">{res.rapport.client}</p>
+            <p className="mt-2 text-[14px]">{res.rapport.diagnostic}</p>
+            <p className="mt-1 text-[14px] text-muted">{res.rapport.travaux}</p>
+            {res.rapport.suite && <p className="mt-2 text-[13px] text-muted">→ {res.rapport.suite}</p>}
+          </div>
+          <div className="rounded-2xl bg-white p-5">
+            <p className="text-[12px] font-medium uppercase tracking-wide text-muted">Reçu · {res.recu.contrat ? `contrat ${res.recu.contrat}` : "hors contrat"} · tarif {res.recu.site}</p>
+            <div className="mt-3 space-y-2">
+              {res.recu.lignes.map((l, i) => (
+                <div key={i} className="flex items-start justify-between gap-3 text-[14px]"><div><p>{l.libelle}</p>{l.note && <p className="text-[12px] text-ok">{l.note}</p>}</div><p className="font-mono tabular-nums">{eur(l.montant)}</p></div>
+              ))}
+            </div>
+            <div className="mt-4 space-y-1 border-t border-line pt-3 text-[14px]">
+              <div className="flex justify-between text-muted"><p>Total HT</p><p className="font-mono">{eur(res.recu.total_ht)}</p></div>
+              <div className="flex justify-between text-muted"><p>TVA 20 %</p><p className="font-mono">{eur(res.recu.tva)}</p></div>
+              <div className="flex justify-between text-[17px] font-semibold"><p>Total TTC</p><p className="font-mono">{eur(res.recu.total_ttc)}</p></div>
+            </div>
+          </div>
+          {res.recu.garanties.length > 0 && (
+            <div className="rounded-2xl border border-[#cfe8d8] bg-[#f1faf4] p-4 text-[14px]">
+              <p className="font-semibold text-ok">Garantie fabricant à réclamer</p>
+              {res.recu.garanties.map((g) => <p key={g.ref} className="mt-1">{g.ref} · {g.marque} · avoir attendu {eur(g.avoir)}</p>)}
+            </div>
+          )}
+          <p className="text-center text-[12px] text-muted">Rapport et reçu prêts : facturation le jour même au lieu de 15 jours.</p>
+        </div>
+      )}
+    </main>
+  );
+}

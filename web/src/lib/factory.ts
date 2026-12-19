@@ -22,6 +22,7 @@ export type Opportunity = {
   effort_jours: number;
   horizon: string;
   responsable: string;
+  systeme?: "kit_camion_predictif" | "relances_factures" | "app_terrain_vocale" | "agent";
   sources: string[];
   solution: { nom_agent: string; role: string; canal: "voix" | "chat"; ce_quil_fait: string[] };
 };
@@ -34,6 +35,7 @@ export type Diagnostic = {
   items: Opportunity[];
   at: string;
 };
+export type BuiltSystem = { id: string; kind: string; nom: string; page: string; briques: string[]; config: unknown; justification: string; metriques: { label: string; valeur: string }[]; opportunite: Opportunity; construit_le: string };
 export type ToolDef = { nom: string; description: string; parametres: { nom: string; description: string; exemple: string }[]; sql: string };
 export type TestCase = { scenario: string; attendu: string; ok?: boolean; reponse?: string; verdict?: string };
 export type AgentSpec = {
@@ -59,6 +61,7 @@ export type FEvent =
   | { t: "spec"; spec: Partial<AgentSpec> }
   | { t: "test"; index: number; test: TestCase }
   | { t: "shipped"; spec: AgentSpec }
+  | { t: "system"; system: BuiltSystem }
   | { t: "action"; action: Action }
   | { t: "error"; message: string }
   | { t: "done" };
@@ -138,6 +141,7 @@ const OppSchema = z.object({
   effort_jours: z.number().describe("Jours pour le mettre en place"),
   horizon: z.enum(["Semaine 1", "Mois 1", "Trimestre 1"]).describe("Quand le lancer dans le plan à 90 jours"),
   responsable: z.string().describe("Le responsable humain chez Brévane, 3 mots maximum, ex. « DAF », « Planificatrice Lyon »"),
+  systeme: z.enum(["kit_camion_predictif", "relances_factures", "app_terrain_vocale", "agent"]).describe("Le logiciel à assembler à partir des briques : kit_camion_predictif (modèle de prévision des pièces + optimiseur de stock camion), relances_factures (score de priorité + moteur de relances), app_terrain_vocale (app téléphone : dictée vocale → rapport + reçu facturé le jour même), agent (agent IA conversationnel, pour le reste)"),
   sources: z.array(z.string()).describe("2 à 4 sources courtes citées, ex. « Entretien · Présidente », « factures (Lyon) », « Note DAF oct. 2026 »"),
   utilisateur: z.string().describe("Qui l'utilise lundi matin, 4 mots maximum, ex. « Techniciens terrain »"),
   solution: z.object({
@@ -181,7 +185,7 @@ Méthode :
 - Repars de la mécanique économique de base : comment Brévane gagne de l'argent (une intervention réalisée, réglée du premier coup, facturée, encaissée ; des contrats renouvelés) et où chaque maillon casse.
 - Chiffre chaque maillon avec les résultats d'exploration. Pas un chiffre qui n'en vienne pas.
 - Trouve les angles morts : ce que les salariés croient (entretiens) et que les données contredisent.
-- Décide : 4 initiatives, chacune portée par un agent IA (un « employé IA ») et un responsable humain, classées par impact rapporté à l'effort, séquencées sur 90 jours. Au moins une sert directement les techniciens, avec un agent vocal.
+- Décide : 4 initiatives, chacune portée par un vrai logiciel assemblé à partir de briques (modèle prédictif, app terrain, automatisation, ou agent IA) et un responsable humain, classées par impact rapporté à l'effort, séquencées sur 90 jours. Au moins une sert directement les techniciens, avec un agent vocal.
 - Contraintes : pas d'embauche ni de licenciement, pas d'investissement > 10 k€, il faut +1 M€/an et de la trésorerie vite.
 
 Écriture : phrases très courtes, denses, sans jargon. Le résultat net actuel 2026 est de -660 000 € (comptes simplifiés). Agents déjà en poste à ne pas reproposer : ${already.join(", ") || "aucun"}.`,

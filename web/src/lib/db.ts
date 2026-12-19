@@ -61,3 +61,8 @@ export function runSqlParams(sql: string, params: Record<string, string | number
   const rows = stmt.all(used) as Rows;
   return { rows: rows.slice(0, limit), truncated: rows.length > limit };
 }
+
+/** Requête interne (moteurs déterministes) : toutes les lignes, paramètres nommés possibles. */
+export function q<T = Record<string, unknown>>(sql: string, params: Record<string, string | number | null> = {}): T[] {
+  return open().prepare(sql).all(params) as T[];
+}

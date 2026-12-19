@@ -81,7 +81,8 @@
      "Trouve le bon payeur dans chaque chaîne",
      "Envoie les litiges « sous contrat » à l'humaine"
     ]
-   }
+   },
+   "systeme": "relances_factures"
   },
   {
    "id": "facturation-lyon",
@@ -102,14 +103,45 @@
    "utilisateur": "Assistante ADV Lyon",
    "solution": {
     "nom_agent": "Camille",
-    "role": "Agente de facturation des interventions",
-    "canal": "chat",
+    "role": "App terrain vocale : dictée, rapport, reçu",
+    "canal": "voix",
     "ce_quil_fait": [
      "Rapproche chaque intervention terminée avec sa facture",
      "Vérifie le contrat avant de préparer la facture",
      "Prépare la facture le jour même dans EBP"
     ]
-   }
+   },
+   "systeme": "app_terrain_vocale"
+  },
+  {
+   "id": "piece-dans-camion",
+   "titre": "La bonne pièce dans le camion",
+   "probleme": "Le technicien arrive sans la pièce : il faut revenir une seconde fois.",
+   "preuve": "2 471 échecs sur 2 903 dus à une pièce absente",
+   "gain_annuel_eur": 490000,
+   "calcul": "2 250 revisites évitées × 1,7 h = 1 800 dépannages × 273 €",
+   "levier": "Capacité",
+   "effort_jours": 20,
+   "horizon": "Mois 1",
+   "responsable": "Directeur des opérations",
+   "sources": [
+    "revisites par cause",
+    "Kit véhicule 2019",
+    "Entretien · Dir. opérations",
+    "garanties"
+   ],
+   "utilisateur": "Techniciens terrain",
+   "solution": {
+    "nom_agent": "Hugo",
+    "role": "Modèle prédictif du chargement des camions",
+    "canal": "voix",
+    "ce_quil_fait": [
+     "Prévoit les pièces nécessaires avant le départ",
+     "Recompose le kit de chaque camion selon les pannes",
+     "Lance la demande de garantie pour chaque pièce posée"
+    ]
+   },
+   "systeme": "kit_camion_predictif"
   },
   {
    "id": "renouvellement-contrats",
@@ -136,7 +168,8 @@
      "Envoie l'offre de renouvellement avec le bilan du parc",
      "Passe les clients hésitants à la directrice commerciale"
     ]
-   }
+   },
+   "systeme": "agent"
   }
  ],
  "resultat_actuel_eur": -660000,
