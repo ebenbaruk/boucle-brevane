@@ -7,25 +7,25 @@ import { q } from "./db";
 
 export type Brick = { id: string; nom: string; famille: string; description: string };
 export const BRICKS: Brick[] = [
-  { id: "connecteur", nom: "Connecteurs ERP / CRM", famille: "Données", description: "Sage, EBP, Sellsy, Aircall, mails, Teams, Excel réunis en une base." },
-  { id: "prevision", nom: "Prévision de demande", famille: "Modèle", description: "Probabilité de chaque pièce par marque et type de machine, apprise sur l'historique." },
-  { id: "optimiseur_stock", nom: "Optimiseur de stock", famille: "Modèle", description: "Choisit quoi charger dans chaque camion sous contrainte de budget." },
-  { id: "backtest", nom: "Banc de test historique", famille: "Qualité", description: "Rejoue le système sur le passé et mesure ce qu'il aurait évité." },
-  { id: "scoring", nom: "Score de priorité", famille: "Modèle", description: "Classe les cas par montant, retard et risque." },
-  { id: "relances", nom: "Moteur de relances", famille: "Action", description: "Niveaux, délais, ton et brouillons de messages." },
-  { id: "voix", nom: "Capture vocale", famille: "Terrain", description: "Dictée en français sur téléphone, transcription en direct." },
-  { id: "rapport", nom: "Rapport d'intervention", famille: "Action", description: "Transforme la dictée en rapport structuré." },
-  { id: "tarification", nom: "Tarification et contrats", famille: "Règles", description: "Applique tarif 2026, contrat, revisite et garantie." },
-  { id: "garantie", nom: "Détecteur de garanties", famille: "Règles", description: "Repère les pièces sous garantie fabricant à réclamer." },
-  { id: "agent", nom: "Agent conversationnel", famille: "IA", description: "Un employé IA branché sur les données." },
-  { id: "juge", nom: "Juge qualité", famille: "Qualité", description: "Vérifie chaque sortie avant la mise en production." },
+  { id: "connecteur", nom: "ERP / CRM connectors", famille: "Data", description: "Sage, EBP, Sellsy, Aircall, email, Teams and Excel merged into one base." },
+  { id: "prevision", nom: "Demand forecasting", famille: "Model", description: "Probability of each part per brand and machine type, learned from history." },
+  { id: "optimiseur_stock", nom: "Stock optimizer", famille: "Model", description: "Decides what to load in each van under a budget constraint." },
+  { id: "backtest", nom: "History test bench", famille: "Quality", description: "Replays the system on the past and measures what it would have prevented." },
+  { id: "scoring", nom: "Priority scoring", famille: "Model", description: "Ranks cases by amount, lateness and risk." },
+  { id: "relances", nom: "Follow-up engine", famille: "Action", description: "Levels, timing, tone and message drafts." },
+  { id: "voix", nom: "Voice capture", famille: "Field", description: "French dictation on a phone, live transcription." },
+  { id: "rapport", nom: "Field report", famille: "Action", description: "Turns the dictation into a structured report." },
+  { id: "tarification", nom: "Pricing & contracts", famille: "Rules", description: "Applies the 2026 rate card, contract, return-visit and warranty rules." },
+  { id: "garantie", nom: "Warranty detector", famille: "Rules", description: "Flags parts under manufacturer warranty to claim." },
+  { id: "agent", nom: "Conversational agent", famille: "AI", description: "An AI employee wired to the data." },
+  { id: "juge", nom: "Quality judge", famille: "Quality", description: "Checks every output before it goes to production." },
 ];
 
 export type SystemKind = "kit_camion_predictif" | "relances_factures" | "app_terrain_vocale";
 export const BLUEPRINTS: Record<SystemKind, { nom: string; briques: string[]; page: string }> = {
-  kit_camion_predictif: { nom: "Kit camion prédictif", briques: ["connecteur", "prevision", "optimiseur_stock", "backtest"], page: "/app/systemes/kit-camion" },
-  relances_factures: { nom: "Relances de factures automatiques", briques: ["connecteur", "scoring", "relances", "juge"], page: "/app/systemes/relances" },
-  app_terrain_vocale: { nom: "App terrain vocale", briques: ["voix", "rapport", "tarification", "garantie", "connecteur"], page: "/terrain" },
+  kit_camion_predictif: { nom: "Predictive van kit", briques: ["connecteur", "prevision", "optimiseur_stock", "backtest"], page: "/app/systemes/kit-camion" },
+  relances_factures: { nom: "Automated invoice follow-ups", briques: ["connecteur", "scoring", "relances", "juge"], page: "/app/systemes/relances" },
+  app_terrain_vocale: { nom: "Voice field app", briques: ["voix", "rapport", "tarification", "garantie", "connecteur"], page: "/terrain" },
 };
 
 /* ============================================================
@@ -117,7 +117,7 @@ export function kitPlan(cfg: KitConfig) {
     const m = mag.get(n.ref);
     const atShop = m ? (n.site === "Paris" ? m.stock_paris : m.stock_lyon) : 0;
     const c = cat.get(n.ref);
-    lines.push({ technicien: n.tech, nom: names.get(n.tech) || n.tech, ref: n.ref, libelle: c?.libelle || n.ref, proba: Math.min(1, n.p), en_camion: have, a_charger: toLoad, source: atShop > 0 ? `Magasin ${n.site}` : "À commander", cout: atShop > 0 ? 0 : (c?.prix_achat_ht || 0) * toLoad, certain: n.certain });
+    lines.push({ technicien: n.tech, nom: names.get(n.tech) || n.tech, ref: n.ref, libelle: c?.libelle || n.ref, proba: Math.min(1, n.p), en_camion: have, a_charger: toLoad, source: atShop > 0 ? `${n.site} warehouse` : "To order", cout: atShop > 0 ? 0 : (c?.prix_achat_ht || 0) * toLoad, certain: n.certain });
   }
   lines.sort((a, b) => Number(b.certain) - Number(a.certain) || b.proba - a.proba);
   // Contrainte de budget sur les achats fournisseur
@@ -148,9 +148,9 @@ export type RelanceConfig = {
 };
 export const RELANCE_DEFAULT: RelanceConfig = {
   niveaux: [
-    { nom: "Rappel courtois", apres_jours: 7, ton: "courtois", modele: "Bonjour {client}, sauf erreur de notre part, la facture {facture} de {montant} € (échéance {echeance}) reste à régler. Merci de votre retour. Brévane Froid & Cuisine" },
-    { nom: "Relance ferme", apres_jours: 30, ton: "ferme", modele: "Bonjour {client}, la facture {facture} de {montant} € est en retard de {retard} jours. Merci de procéder au règlement sous 8 jours. Brévane Froid & Cuisine" },
-    { nom: "Mise en demeure", apres_jours: 60, ton: "formel", modele: "Madame, Monsieur, malgré nos relances, la facture {facture} de {montant} € reste impayée depuis {retard} jours. Sans règlement sous 8 jours, nous engagerons une procédure de recouvrement. Brévane Froid & Cuisine" },
+    { nom: "Friendly reminder", apres_jours: 7, ton: "friendly", modele: "Bonjour {client}, sauf erreur de notre part, la facture {facture} de {montant} € (échéance {echeance}) reste à régler. Merci de votre retour. Brévane Froid & Cuisine" },
+    { nom: "Firm follow-up", apres_jours: 30, ton: "firm", modele: "Bonjour {client}, la facture {facture} de {montant} € est en retard de {retard} jours. Merci de procéder au règlement sous 8 jours. Brévane Froid & Cuisine" },
+    { nom: "Formal notice", apres_jours: 60, ton: "formal", modele: "Madame, Monsieur, malgré nos relances, la facture {facture} de {montant} € reste impayée depuis {retard} jours. Sans règlement sous 8 jours, nous engagerons une procédure de recouvrement. Brévane Froid & Cuisine" },
   ],
   poids_montant: 1,
   poids_retard: 1,

@@ -11,7 +11,7 @@ const CLOUDS = [
   { top: "34%", scale: 3, dur: 140, delay: -110 },
 ];
 
-// Cheminées des usines (en % de l'image de la ville).
+// Factory chimneys (as % of the city image width).
 const SMOKE = [18.5, 51.8, 85.1];
 
 const MAX_BRICKS = 6;
@@ -66,7 +66,7 @@ export function HeroScene({ children }: { children: ReactNode }) {
       className="relative h-[820px] overflow-hidden border-y-2 border-fg sm:h-[720px]"
       style={{ background: "linear-gradient(#78b0e2 0 28%, #8cbde8 28% 50%, #a3cbee 50% 68%, #bddcf1 68% 82%, #d6e9f3 82%)" }}
     >
-      {/* Soleil et nuages */}
+      {/* Sun and clouds */}
       <div className="absolute right-[7%] top-[9%] hidden sm:block">
         <Sprite rows={SUN_ROWS} palette={SUN_PALETTE} scale={7} />
       </div>
@@ -76,7 +76,7 @@ export function HeroScene({ children }: { children: ReactNode }) {
         </div>
       ))}
 
-      {/* Ville et usines au loin */}
+      {/* City and factories in the distance */}
       <div className="pointer-events-none absolute bottom-[94px] left-1/2 w-[1080px] -translate-x-1/2 sm:w-[1440px]">
         <Sprite rows={CITY_ROWS} palette={CITY_PALETTE} scale={4} className="block h-auto w-full" />
         {SMOKE.map((l, i) => (
@@ -88,21 +88,21 @@ export function HeroScene({ children }: { children: ReactNode }) {
         ))}
       </div>
 
-      {/* Texte du héros */}
+      {/* Hero text */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">{children}</div>
 
-      {/* Sol cliquable */}
+      {/* Clickable ground */}
       <div
         onClick={walkTo}
         className="bob-grass absolute inset-x-0 bottom-0 z-10 h-[96px] cursor-pointer"
         role="presentation"
-        title="clique pour faire marcher BOB"
+        title="click to make BOB walk"
       >
-        <span className="pointer-events-none absolute bottom-3 right-3 hidden font-pixel text-[12px] lowercase text-white/90 sm:block">clique sur le sol pour déplacer bob · clique sur bob pour lui parler</span>
-        <span className="pointer-events-none absolute bottom-3 left-3 font-pixel text-[12px] lowercase text-white/90 sm:hidden">touche le sol, puis bob</span>
+        <span className="pointer-events-none absolute bottom-3 right-3 hidden font-pixel text-[12px] lowercase text-white/90 sm:block">click the ground to move bob · click bob to talk to him</span>
+        <span className="pointer-events-none absolute bottom-3 left-3 font-pixel text-[12px] lowercase text-white/90 sm:hidden">tap the ground, then bob</span>
       </div>
 
-      {/* Grue et tour de briques */}
+      {/* Crane and brick tower */}
       <div className="absolute bottom-[86px] left-[54%] z-10 sm:left-[60%]">
         <div className="absolute bottom-0 left-[11px] w-[192px] sm:left-[4px] sm:w-[256px]">
           <Sprite rows={CRANE_ROWS} palette={CRANE_PALETTE} scale={4} className="block h-auto w-full" />
@@ -115,7 +115,7 @@ export function HeroScene({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={addBrick}
-          aria-label="ajouter une brique à la tour"
+          aria-label="add a brick to the tower"
           className="absolute bottom-0 left-0 flex w-[72px] cursor-pointer flex-col-reverse items-start"
         >
           {bricks.map((id, i) => (
@@ -137,11 +137,11 @@ export function HeroScene({ children }: { children: ReactNode }) {
       >
         {talk && (
           <div className="bob-pop absolute bottom-[calc(100%+14px)] left-1/2 w-[220px] -translate-x-1/2 sm:w-[250px]">
-            <div className="px-box px-3 py-2.5 text-[14px] font-medium lowercase leading-snug">salut, je suis BOB. je construis ton entreprise.</div>
+            <div className="px-box px-3 py-2.5 text-[14px] font-medium lowercase leading-snug">hi, i&apos;m BOB. i build your company.</div>
             <span className="absolute -bottom-[8px] left-1/2 block h-[10px] w-[10px] -translate-x-1/2 bg-fg" style={{ clipPath: "polygon(0 0,100% 0,50% 100%)" }} />
           </div>
         )}
-        <button type="button" onClick={sayHi} aria-label="parler à BOB" className="block cursor-pointer">
+        <button type="button" onClick={sayHi} aria-label="talk to BOB" className="block cursor-pointer">
           <span className="block" style={{ transform: `scaleX(${face})` }}>
             <span className={`block ${walking ? "bob-walking" : "bob-idle"}`}>
               <Bob scale={5} />

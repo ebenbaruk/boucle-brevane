@@ -6,13 +6,13 @@ const pixel = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "500", "600", 
 const sans = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-gr" });
 
 export const metadata: Metadata = {
-  title: "BOB · l'AI Factory qui bâtit votre entreprise",
-  description: "BOB remplace le goulot des forward deployed engineers : il connecte vos outils, diagnostique l'entreprise et assemble, brique par brique, les logiciels qui la transforment.",
+  title: "BOB · the AI Factory that builds your company",
+  description: "BOB removes the forward deployed engineer bottleneck. It connects your tools, diagnoses your company and builds, brick by brick, the software that transforms it.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${pixel.variable} ${sans.variable} h-full antialiased`}>
+    <html lang="en" className={`${pixel.variable} ${sans.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

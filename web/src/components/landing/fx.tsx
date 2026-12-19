@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-/* Animations de la landing : apparition au scroll, compteurs, styles. Toutes en steps(), coupées si reduced motion. */
+/* Landing animations: scroll reveal, counters, styles. All in steps(), disabled with reduced motion. */
 
 export function useInView<T extends Element>(threshold = 0.25) {
   const ref = useRef<T>(null);
@@ -53,7 +53,7 @@ export function Counter({ to, decimals = 0, suffix = "", prefix = "" }: { to: nu
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [inView, to]);
-  const txt = v.toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const txt = v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   return (
     <span ref={ref} className="tabular-nums">
       {prefix}

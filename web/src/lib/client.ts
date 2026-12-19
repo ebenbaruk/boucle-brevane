@@ -5,7 +5,7 @@ import type { FEvent } from "./factory";
 /** Appelle une route qui renvoie du NDJSON et passe chaque événement à onEvent. */
 export async function streamEvents(url: string, body: unknown, onEvent: (e: FEvent) => void, signal?: AbortSignal) {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
-  if (!res.ok || !res.body) throw new Error(`Erreur serveur (${res.status})`);
+  if (!res.ok || !res.body) throw new Error(`Server error (${res.status})`);
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   let buf = "";
@@ -33,4 +33,4 @@ export function save(key: string, v: unknown) {
   } catch {}
 }
 
-export const eur = (v: number) => Math.round(v || 0).toLocaleString("fr-FR") + " €";
+export const eur = (v: number) => (v < 0 ? "−€" : "€") + Math.abs(Math.round(v || 0)).toLocaleString("en-US");

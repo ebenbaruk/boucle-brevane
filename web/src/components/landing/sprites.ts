@@ -1,4 +1,4 @@
-/* Décors pixel de la landing BOB, générés en grille (une lettre = un pixel). */
+/* Pixel scenery for the BOB landing, generated as a grid (one letter = one pixel). */
 
 type Grid = string[][];
 
@@ -38,7 +38,7 @@ export const SUN_ROWS = [
 ];
 export const SUN_PALETTE = { Y: "#f2b632", y: "#ffe08a", o: "#e09a1f" };
 
-// Ville et usines au loin, avec cheminées.
+// City and factories in the distance, with chimneys.
 export const CITY_ROWS = (() => {
   const W = 360, H = 50;
   const g = make(W, H);
@@ -64,11 +64,11 @@ export const CITY_ROWS = (() => {
 })();
 export const CITY_PALETTE = { a: "#adc0d9", A: "#c3d3e6", w: "#e6eef6", b: "#7e93b6", r: "#d94a3d" };
 
-// Grue jaune à treillis. Le crochet est à x = 7,5 / 64 de la largeur, y = 15 / 92 de la hauteur.
+// Yellow lattice crane. The hook sits at x = 7.5 / 64 of the width, y = 15 / 92 of the height.
 export const CRANE_W = 64, CRANE_H = 92;
 export const CRANE_ROWS = (() => {
   const g = make(CRANE_W, CRANE_H);
-  // mât
+  // mast
   for (let y = 10; y < CRANE_H - 4; y++) {
     g[y][44] = "Y";
     g[y][49] = "Y";
@@ -76,7 +76,7 @@ export const CRANE_ROWS = (() => {
     if (d < 4) g[y][45 + d] = "y";
     if (y % 5 === 4) fill(g, 44, y, 6, 1, "Y");
   }
-  // flèche
+  // jib
   fill(g, 0, 10, CRANE_W, 1, "Y");
   fill(g, 0, 13, CRANE_W, 1, "Y");
   for (let x = 0; x < CRANE_W; x++) {
@@ -84,19 +84,19 @@ export const CRANE_ROWS = (() => {
     if (x % 4 === 1) g[11][x] = "y";
     if (x % 4 === 2) g[12][x] = "y";
   }
-  // pointe et haubans
+  // tip and stays
   for (let t = 0; t < 8; t++) fill(g, 46 - Math.floor(t / 2), 2 + t, 2 + Math.floor(t / 2) * 2, 1, "Y");
   for (let x = 4; x < 46; x++) g[2 + Math.round(((46 - x) / 42) * 8)][x] = "K";
   for (let x = 48; x < 62; x++) g[2 + Math.round(((x - 48) / 14) * 8)][x] = "K";
-  // contrepoids
+  // counterweight
   fill(g, 55, 14, 8, 6, "C");
   fill(g, 55, 14, 8, 1, "c");
-  // cabine
+  // cab
   fill(g, 40, 14, 8, 7, "B");
   fill(g, 41, 15, 5, 3, "W");
-  // chariot
+  // trolley
   fill(g, 5, 14, 6, 2, "K");
-  // socle
+  // base
   fill(g, 38, CRANE_H - 4, 18, 4, "C");
   fill(g, 38, CRANE_H - 4, 18, 1, "c");
   return rows(g);

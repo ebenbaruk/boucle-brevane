@@ -1,177 +1,177 @@
 {
- "these": "Brévane vend des heures de technicien, mais en refait un tiers, en oublie à la facturation et encaisse tard.",
+ "these": "Brévane sells technician hours, but redoes a third of them, forgets to bill some, and gets paid late.",
  "raisonnement": [
   {
-   "idee": "Le résultat vient d'une intervention réussie au premier passage, facturée puis encaissée.",
-   "chiffre": "−660 k€ de résultat net 2026"
+   "idee": "Profit comes from a job fixed on the first visit, then billed, then collected.",
+   "chiffre": "−€660k net result 2026"
   },
   {
-   "idee": "Le premier passage échoue une fois sur trois : chaque revisite coûte du temps qu'on ne facture pas.",
-   "chiffre": "10 646 revisites, 66 % au 1er passage"
+   "idee": "One first visit in three fails, and every return visit burns time nobody pays for.",
+   "chiffre": "10,646 return visits, 66% first-time fix"
   },
   {
-   "idee": "La cause principale : la pièce n'est pas dans le camion, faute d'un kit à jour depuis 2019.",
-   "chiffre": "85 % des échecs : pièce absente"
+   "idee": "The main cause: the part isn't in the van, because the kit hasn't been updated since 2019.",
+   "chiffre": "85% of failures: missing part"
   },
   {
-   "idee": "Les interventions faites à Lyon sur papier se perdent avant la facturation.",
-   "chiffre": "2 252 interventions Lyon non facturées"
+   "idee": "Lyon's paper job sheets get lost before they ever reach billing.",
+   "chiffre": "2,252 Lyon jobs never billed"
   },
   {
-   "idee": "L'argent facturé rentre en 75 jours, alors qu'il n'y a plus de découvert.",
-   "chiffre": "3 470 k€ de créances clients"
+   "idee": "Billed money takes 75 days to come in, and there is no overdraft anymore.",
+   "chiffre": "€3.47M in receivables"
   },
   {
-   "idee": "Les contrats à reconduction expresse partent faute de relance avant l'échéance.",
-   "chiffre": "44 % non renouvelés, contre 11 % en tacite"
+   "idee": "Express-renewal contracts lapse because nobody sends the renewal in time.",
+   "chiffre": "44% not renewed vs 11% on auto-renewal"
   }
  ],
  "angles_morts": [
   {
-   "qui": "Directeur des opérations",
-   "croyance": "« Résolution au premier passage, je dirais 80 % »",
-   "realite": "66 % : 10 646 revisites pour 31 589 dépannages."
+   "qui": "Head of operations",
+   "croyance": "First-time fix rate? I'd say 80%.",
+   "realite": "66%: 10,646 return visits for 31,589 breakdowns."
   },
   {
-   "qui": "DAF",
-   "croyance": "« Notre DSO tourne autour de 50 jours »",
-   "realite": "3 470 k€ de créances sur 16 980 k€ TTC : 75 jours."
+   "qui": "CFO",
+   "croyance": "Our DSO is around 50 days.",
+   "realite": "€3.47M receivables on €16.98M sales incl. VAT: 75 days."
   },
   {
-   "qui": "Responsable service client",
-   "croyance": "« La moitié des appels, c'est pour savoir quand passe le technicien »",
-   "realite": "27 % des appels dont le motif est renseigné."
+   "qui": "Customer service lead",
+   "croyance": "Half the calls are about when the technician will arrive.",
+   "realite": "27% of calls with a logged reason."
   },
   {
-   "qui": "Acheteuse garanties",
-   "croyance": "« On en rate la moitié »",
-   "realite": "155 pièces sur 224 jamais réclamées à Paris : 69 %."
+   "qui": "Warranty buyer",
+   "croyance": "We miss about half of them.",
+   "realite": "155 of 224 eligible parts never claimed in Paris: 69%."
   }
  ],
  "risques": [
-  "Lyon sans fichier parc : risque de facturer des clients sous contrat.",
-  "Relancer les chaînes trop fort peut les faire partir.",
-  "Revoir le kit : rester sous 10 k€ de stock pour chaque achat."
+  "Lyon has no equipment file: risk of billing customers who are under contract.",
+  "Chasing chains too hard could make them leave.",
+  "Rebuilding the kit: stay under €10k of stock per purchase."
  ],
  "items": [
   {
    "id": "relance-encours",
-   "titre": "Encaisser l'encours qui dort",
-   "probleme": "Une seule personne relance les factures, et jamais les petites.",
-   "preuve": "367 k€ impayés depuis plus de 6 mois, 2,2 relances par facture",
+   "titre": "Collect the cash that's asleep",
+   "probleme": "One person chases invoices, and never the small ones.",
+   "preuve": "€367k unpaid for over 6 months, 2.2 reminders per invoice",
    "gain_annuel_eur": 700000,
-   "calcul": "DSO ramené de 75 à 60 j × 16,98 M€ TTC ≈ 700 k€ de trésorerie, une fois",
-   "levier": "Trésorerie",
+   "calcul": "DSO from 75 to 60 days × €16.98M incl. VAT ≈ €700k of cash, one-off",
+   "levier": "Cash",
    "effort_jours": 5,
-   "horizon": "Semaine 1",
-   "responsable": "Chargée de recouvrement",
+   "horizon": "Week 1",
+   "responsable": "Collections officer",
    "sources": [
-    "Note DAF oct. 2026",
-    "Comptes simplifiés 2026",
-    "factures impayées",
-    "Entretien · Recouvrement"
+    "CFO memo Oct 2026",
+    "Simplified accounts 2026",
+    "unpaid invoices",
+    "Interview · Collections"
    ],
-   "utilisateur": "Chargée de recouvrement",
+   "utilisateur": "Collections officer",
    "solution": {
     "nom_agent": "Margaux",
-    "role": "Agente de relance des impayés",
+    "role": "Invoice follow-up automation",
     "canal": "chat",
     "ce_quil_fait": [
-     "Relance chaque facture à J+5, J+30, J+45",
-     "Trouve le bon payeur dans chaque chaîne",
-     "Envoie les litiges « sous contrat » à l'humaine"
+     "Chases every invoice at D+5, D+30, D+45",
+     "Finds the right payer inside each chain",
+     "Hands under-contract disputes to a human"
     ]
    },
    "systeme": "relances_factures"
   },
   {
    "id": "facturation-lyon",
-   "titre": "Facturer chaque intervention terminée",
-   "probleme": "À Lyon, les bons papier se perdent et les interventions ne sont jamais facturées.",
-   "preuve": "2 252 interventions Lyon terminées et non facturées",
+   "titre": "Bill every completed job",
+   "probleme": "In Lyon, paper job sheets get lost and jobs are never billed.",
+   "preuve": "2,252 completed Lyon jobs never billed",
    "gain_annuel_eur": 350000,
-   "calcul": "(2 252 Lyon + 309 Paris) ÷ 2 ans × 273 € de facture moyenne",
-   "levier": "Chiffre d'affaires",
+   "calcul": "(2,252 Lyon + 309 Paris) ÷ 2 years × €273 average invoice",
+   "levier": "Revenue",
    "effort_jours": 10,
-   "horizon": "Semaine 1",
-   "responsable": "Directeur d'agence Lyon",
+   "horizon": "Week 1",
+   "responsable": "Lyon branch director",
    "sources": [
-    "interventions (Lyon)",
-    "factures impayées",
-    "Note DAF oct. 2026"
+    "jobs (Lyon)",
+    "unpaid invoices",
+    "CFO memo Oct 2026"
    ],
-   "utilisateur": "Assistante ADV Lyon",
+   "utilisateur": "Lyon sales admin",
    "solution": {
     "nom_agent": "Camille",
-    "role": "App terrain vocale : dictée, rapport, reçu",
+    "role": "Voice field app: dictation, report, receipt",
     "canal": "voix",
     "ce_quil_fait": [
-     "Rapproche chaque intervention terminée avec sa facture",
-     "Vérifie le contrat avant de préparer la facture",
-     "Prépare la facture le jour même dans EBP"
+     "Turns each dictation into a job report",
+     "Checks the contract before pricing",
+     "Issues the receipt the same day"
     ]
    },
    "systeme": "app_terrain_vocale"
   },
   {
    "id": "piece-dans-camion",
-   "titre": "La bonne pièce dans le camion",
-   "probleme": "Le technicien arrive sans la pièce : il faut revenir une seconde fois.",
-   "preuve": "2 471 échecs sur 2 903 dus à une pièce absente",
+   "titre": "The right part in the van",
+   "probleme": "The technician arrives without the part and has to come back.",
+   "preuve": "2,471 of 2,903 failures due to a missing part",
    "gain_annuel_eur": 490000,
-   "calcul": "2 250 revisites évitées × 1,7 h = 1 800 dépannages × 273 €",
-   "levier": "Capacité",
+   "calcul": "2,250 return visits avoided × 1.7 h = 1,800 extra jobs × €273",
+   "levier": "Capacity",
    "effort_jours": 20,
-   "horizon": "Mois 1",
-   "responsable": "Directeur des opérations",
+   "horizon": "Month 1",
+   "responsable": "Head of operations",
    "sources": [
-    "revisites par cause",
-    "Kit véhicule 2019",
-    "Entretien · Dir. opérations",
-    "garanties"
+    "return visits by cause",
+    "2019 van kit",
+    "Interview · Head of operations",
+    "warranties"
    ],
-   "utilisateur": "Techniciens terrain",
+   "utilisateur": "Field technicians",
    "solution": {
     "nom_agent": "Hugo",
-    "role": "Modèle prédictif du chargement des camions",
+    "role": "Predictive model for van loading",
     "canal": "voix",
     "ce_quil_fait": [
-     "Prévoit les pièces nécessaires avant le départ",
-     "Recompose le kit de chaque camion selon les pannes",
-     "Lance la demande de garantie pour chaque pièce posée"
+     "Predicts the parts needed before departure",
+     "Rebuilds each van's kit from real breakdowns",
+     "Respects the €10k court purchasing cap"
     ]
    },
    "systeme": "kit_camion_predictif"
   },
   {
    "id": "renouvellement-contrats",
-   "titre": "Renouveler les contrats avant l'échéance",
-   "probleme": "Les contrats à reconduction expresse arrivent à échéance sans que personne ne relance.",
-   "preuve": "223 contrats non renouvelés, soit 306 k€ de chiffre perdu",
+   "titre": "Renew contracts before they lapse",
+   "probleme": "Express-renewal contracts expire with nobody following up.",
+   "preuve": "223 contracts not renewed: €306k of lost revenue",
    "gain_annuel_eur": 120000,
-   "calcul": "≈ 180 k€ perdus par an × 2/3 récupérés",
-   "levier": "Chiffre d'affaires",
+   "calcul": "≈ €180k lost per year × 2/3 won back",
+   "levier": "Revenue",
    "effort_jours": 5,
-   "horizon": "Mois 1",
-   "responsable": "Directrice commerciale",
+   "horizon": "Month 1",
+   "responsable": "Sales director",
    "sources": [
-    "contrats par statut",
-    "Conditions contrats 2026"
+    "contracts by status",
+    "Contract terms 2026"
    ],
-   "utilisateur": "Directrice commerciale",
+   "utilisateur": "Sales director",
    "solution": {
     "nom_agent": "Inès",
-    "role": "Agente de renouvellement des contrats",
+    "role": "Contract renewal agent",
     "canal": "chat",
     "ce_quil_fait": [
-     "Liste les échéances à 90 jours",
-     "Envoie l'offre de renouvellement avec le bilan du parc",
-     "Passe les clients hésitants à la directrice commerciale"
+     "Lists renewals due in the next 90 days",
+     "Sends the offer with the equipment report",
+     "Passes hesitant customers to the sales director"
     ]
    },
    "systeme": "agent"
   }
  ],
  "resultat_actuel_eur": -660000,
- "at": "2026-12-19T13:33:24.830Z"
+ "at": "2026-12-19T15:27:58Z"
 }

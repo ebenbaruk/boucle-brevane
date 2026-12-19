@@ -34,16 +34,16 @@ export function receipt(r: Rapport) {
   const revisite = v?.type === "revisite";
   const t = TARIF[site];
   const lignes: { libelle: string; montant: number; note?: string }[] = [];
-  lignes.push({ libelle: "Déplacement", montant: formule || revisite ? 0 : t.dep, note: formule ? `inclus contrat ${formule}` : revisite ? "revisite, non refacturé" : undefined });
+  lignes.push({ libelle: "Call-out fee", montant: formule || revisite ? 0 : t.dep, note: formule ? `included in ${formule} contract` : revisite ? "return visit, not rebilled" : undefined });
   const heures = Math.max(1, Math.ceil((r.duree_min || 60) / 30) / 2);
   const moIncluse = formule === "Confort" || formule === "Premium" || (revisite && !!formule);
-  lignes.push({ libelle: `Main d'œuvre ${heures.toString().replace(".", ",")} h`, montant: moIncluse ? 0 : heures * t.h, note: moIncluse ? `incluse contrat ${formule}` : undefined });
+  lignes.push({ libelle: `Labor ${heures} h`, montant: moIncluse ? 0 : heures * t.h, note: moIncluse ? `included in ${formule} contract` : undefined });
   const garanties: { ref: string; marque: string; avoir: number }[] = [];
   for (const p of r.pieces) {
     const c = q<{ libelle: string; prix_vente_ht: number; prix_achat_ht: number; famille: string }>(`SELECT libelle, prix_vente_ht, prix_achat_ht, famille FROM catalogue_pieces WHERE ref = :r`, { r: p.ref })[0];
     if (!c) continue;
     const incl = formule === "Premium";
-    lignes.push({ libelle: `${c.libelle.trim()} × ${p.quantite}`, montant: incl ? 0 : c.prix_vente_ht * p.quantite, note: incl ? "incluse contrat Premium" : undefined });
+    lignes.push({ libelle: `${c.libelle.trim()} × ${p.quantite}`, montant: incl ? 0 : c.prix_vente_ht * p.quantite, note: incl ? "included in Premium contract" : undefined });
     const mois = v?.marque ? WARRANTY[v.marque as string] : undefined;
     if (mois && v?.date_mise_en_service && !CONSO.includes(c.famille) && !p.ref.includes("-UNI-")) {
       const age = (new Date(TODAY).getTime() - new Date(v.date_mise_en_service as string).getTime()) / (30.4 * 86400000);
@@ -62,7 +62,8 @@ export async function terrain(matricule: string, transcript: string) {
     instructions: `Tu transformes la dictée vocale d'un technicien frigoriste (français parlé, approximatif) en rapport d'intervention. Nous sommes le ${TODAY}.
 Ses visites de la semaine : ${JSON.stringify(visits)}
 Identifie la visite concernée (client, machine). Si la dictée cite une pièce, cherche-la avec chercher_piece (la marque est celle de la machine). Le technicien ne donne jamais la référence exacte : prends la pièce attendue de la visite si elle correspond, sinon la référence la plus souvent posée (posee_n_fois) et note « référence à confirmer » dans suite.
-Tu appelles TOUJOURS rediger_rapport, tu ne poses jamais de question. N'invente rien d'autre : ce qui n'est pas dit reste vide.`,
+Tu appelles TOUJOURS rediger_rapport, tu ne poses jamais de question. N'invente rien d'autre : ce qui n'est pas dit reste vide.
+Écris le rapport (client excepté) en anglais clair et concis, et la note « référence à confirmer » devient « part reference to confirm ».`,
     prompt: transcript,
     tools: {
       chercher_piece: tool({
@@ -85,6 +86,6 @@ Tu appelles TOUJOURS rediger_rapport, tu ne poses jamais de question. N'invente 
     },
     stopWhen: isStepCount(6),
   });
-  if (!rapport) return { erreur: "Je n'ai pas compris la dictée : redites le client, la machine et ce que vous avez fait." };
+  if (!rapport) return { erreur: "I didn't catch that. Say the customer, the machine and what you did." };
   return { rapport, recu: receipt(rapport) };
 }

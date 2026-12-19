@@ -8,7 +8,7 @@ export function Shell({ titre, sous, briques, children }: { titre: string; sous:
       <a href="/app" className="text-[14px] text-accent">‹ BOB</a>
       <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="flex items-center gap-2 text-[12px] font-medium text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok pulse" />En production · construit par BOB</p>
+          <p className="flex items-center gap-2 text-[12px] font-medium text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok pulse" />In production · built by BOB</p>
           <h1 className="mt-2 text-[40px] font-semibold tracking-[-0.03em] sm:text-[52px]">{titre}</h1>
           <p className="mt-1 text-[17px] text-muted">{sous}</p>
         </div>

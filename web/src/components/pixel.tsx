@@ -47,7 +47,7 @@ export const BOB_ROWS = [
 export const BOB_PALETTE: Palette = { Y: "#f2b632", y: "#ffe08a", K: "#1e2433", S: "#f2c29b", R: "#c2564a", B: "#3b6fd9", b: "#7a4a24", W: "#ffffff", G: "#9aa1ad" };
 
 export function Bob({ scale = 4, className }: { scale?: number; className?: string }) {
-  return <Sprite rows={BOB_ROWS} palette={BOB_PALETTE} scale={scale} className={className} title="BOB, le bâtisseur IA" />;
+  return <Sprite rows={BOB_ROWS} palette={BOB_PALETTE} scale={scale} className={className} title="BOB, the AI builder" />;
 }
 
 // Brique à plots générique (vue de face), couleur au choix.
@@ -99,5 +99,5 @@ export const CEO_ROWS = [
 export const CEO_PALETTE: Record<string, string> = { K: "#1e2433", S: "#e8b48f", R: "#d94a3d", N: "#2b3242", W: "#ffffff", T: "#9aa1ad" };
 
 export function Ceo({ scale = 4, className }: { scale?: number; className?: string }) {
-  return <Sprite rows={CEO_ROWS} palette={CEO_PALETTE} scale={scale} className={className} title="Le CEO" />;
+  return <Sprite rows={CEO_ROWS} palette={CEO_PALETTE} scale={scale} className={className} title="The CEO" />;
 }

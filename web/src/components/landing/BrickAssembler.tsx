@@ -11,40 +11,40 @@ const RED = "#d94a3d", YEL = "#f2b632", BLU = "#3b6fd9", GRN = "#5b8a1e";
 
 const SYSTEMS: System[] = [
   {
-    name: "Kit camion prédictif",
-    short: "kit camion",
+    name: "Predictive van kit",
+    short: "van kit",
     parts: [
-      { name: "connecteur", color: BLU },
-      { name: "prévision", color: YEL, dark: true },
-      { name: "optimiseur", color: YEL, dark: true },
-      { name: "banc de test", color: GRN },
+      { name: "connector", color: BLU },
+      { name: "forecast", color: YEL, dark: true },
+      { name: "optimizer", color: YEL, dark: true },
+      { name: "test bench", color: GRN },
     ],
-    result: "chaque camion part avec les bonnes pièces",
-    facts: ["prévoit 61 % des pièces de revisite (9 % pour le kit de 2019)", "environ 1 900 revisites évitables par an", "achats sous le plafond de 10 k€ du tribunal"],
+    result: "every van leaves with the right parts",
+    facts: ["predicts 61% of the parts needed on return visits (vs 9% for the 2019 kit)", "about 1,900 avoidable return visits a year", "purchases kept under the court's €10k cap"],
   },
   {
-    name: "Relances automatiques",
-    short: "relances",
+    name: "Automated invoice follow-ups",
+    short: "follow-ups",
     parts: [
-      { name: "connecteur", color: BLU },
-      { name: "score de priorité", color: YEL, dark: true },
-      { name: "moteur de relances", color: RED },
-      { name: "juge qualité", color: GRN },
+      { name: "connector", color: BLU },
+      { name: "priority score", color: YEL, dark: true },
+      { name: "follow-up engine", color: RED },
+      { name: "quality judge", color: GRN },
     ],
-    result: "chaque facture échue est relancée",
-    facts: ["2 158 factures échues, 1,77 M€", "dont 895 jamais relancées"],
+    result: "every overdue invoice gets chased",
+    facts: ["2,158 overdue invoices, €1.77M", "895 of them never chased"],
   },
   {
-    name: "App terrain vocale",
-    short: "app terrain",
+    name: "Voice field app",
+    short: "field app",
     parts: [
-      { name: "capture vocale", color: RED },
-      { name: "rapport d'intervention", color: RED },
-      { name: "tarification", color: YEL, dark: true },
-      { name: "garanties", color: GRN },
+      { name: "voice capture", color: RED },
+      { name: "field report", color: RED },
+      { name: "pricing", color: YEL, dark: true },
+      { name: "warranties", color: GRN },
     ],
-    result: "le technicien parle, le reçu part le jour même",
-    facts: ["un bouton, la voix du technicien", "rapport et reçu facturés le jour même"],
+    result: "the technician talks, the receipt goes out the same day",
+    facts: ["one button, the technician's voice", "report and receipt invoiced the same day"],
   },
 ];
 
@@ -58,7 +58,7 @@ export function BrickAssembler() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:gap-10">
       <div className="flex flex-col gap-5">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="systèmes construits">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="systems built">
           {SYSTEMS.map((sys, i) => (
             <button
               key={sys.name}
@@ -91,23 +91,23 @@ export function BrickAssembler() {
             </li>
           ))}
         </ul>
-        <p className="text-[14px] lowercase text-muted">bob assemble, teste sur l&apos;historique, met en production, puis maintient.</p>
+        <p className="text-[14px] lowercase text-muted">bob assembles, tests on your history, ships to production, then maintains it.</p>
       </div>
 
       <div ref={ref} className="px-box relative min-h-[420px] overflow-hidden" style={{ background: "#dcebf5" }}>
         <div className="bob-dots absolute inset-0" />
         <div key={active + (inView ? 10 : 0)} className="relative flex h-full min-h-[420px] flex-col items-center justify-end pb-6">
-          {/* Résultat */}
+          {/* Result */}
           <div className={`${inView ? "bob-pop" : "opacity-0"} absolute left-4 right-4 top-4 flex flex-wrap items-center gap-2`} style={{ animationDelay: `${s.parts.length * STEP + 0.3}s` }}>
             <Tag tone="green">
               <span className="bob-blink inline-block h-2 w-2 bg-white" />
-              en production
+              in production
             </Tag>
-            <Tag tone="light">testé sur l&apos;historique</Tag>
+            <Tag tone="light">tested on history</Tag>
             <p className="w-full pt-1 font-pixel text-[15px] lowercase leading-tight">= {s.result}</p>
           </div>
 
-          {/* Plaque de base puis pile de briques, qui s'emboîtent sur les plots */}
+          {/* Base plate, then a stack of bricks that snap onto the studs */}
           <div className="flex flex-col-reverse items-center">
             <Brick color="#7d92b5" studs={9} scale={4} className="block" />
             {s.parts.map((p, i) => (

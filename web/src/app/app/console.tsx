@@ -19,8 +19,8 @@ function speak(text: string) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "fr-FR";
-  const v = window.speechSynthesis.getVoices().find((x) => x.lang.startsWith("fr"));
+  u.lang = "en-US";
+  const v = window.speechSynthesis.getVoices().find((x) => x.lang.startsWith("en"));
   if (v) u.voice = v;
   u.rate = 1.05;
   window.speechSynthesis.speak(u);
@@ -39,8 +39,8 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (/technicien/i.test(spec.utilisateur + spec.titre)) {
-      fetch("/api/techniciens").then((r) => r.json()).then((t: Tech[]) => { setTechs(t); if (t[0]) setWho(`${t[0].nom} (${t[0].matricule}, technicien ${t[0].site})`); }).catch(() => {});
+    if (/technici/i.test(spec.utilisateur + spec.titre)) {
+      fetch("/api/techniciens").then((r) => r.json()).then((t: Tech[]) => { setTechs(t); if (t[0]) setWho(`${t[0].nom} (${t[0].matricule}, technician ${t[0].site})`); }).catch(() => {});
     }
   }, [spec]);
   useEffect(() => { endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [msgs]);
@@ -57,10 +57,10 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
         if (e.t === "text") { answer += e.delta; patch((m) => ({ ...m, content: answer })); }
         if (e.t === "step") patch((m) => ({ ...m, steps: [...(m.steps || []), e.label] }));
         if (e.t === "action") { onAction(e.action); patch((m) => ({ ...m, actions: [...(m.actions || []), e.action] })); }
-        if (e.t === "error") patch((m) => ({ ...m, content: (m.content ? m.content + "\n" : "") + "Erreur : " + e.message }));
+        if (e.t === "error") patch((m) => ({ ...m, content: (m.content ? m.content + "\n" : "") + "Error: " + e.message }));
       });
     } catch (err) {
-      patch((m) => ({ ...m, content: "Erreur : " + (err as Error).message }));
+      patch((m) => ({ ...m, content: "Error: " + (err as Error).message }));
     }
     setBusy(false);
     if (voice && answer) speak(answer);
@@ -69,8 +69,8 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
   function mic() {
     if (listening) { recRef.current?.stop(); return; }
     const r = makeRecognizer();
-    if (!r) { alertless("La dictée vocale n'est pas disponible dans ce navigateur : utilisez Chrome ou Safari, ou tapez le message."); return; }
-    r.lang = "fr-FR"; r.interimResults = true; r.continuous = false;
+    if (!r) { alertless("Voice dictation isn't available in this browser. Use Chrome or Safari, or type your message."); return; }
+    r.lang = "en-US"; r.interimResults = true; r.continuous = false;
     let final = "";
     r.onresult = (e) => { final = Array.from({ length: e.results.length }, (_, i) => e.results[i][0].transcript).join(" "); setInput(final); };
     r.onend = () => { setListening(false); if (final.trim()) send(final); };
@@ -84,9 +84,9 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
       <div className="flex h-[92vh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[32px] bg-bg shadow-2xl sm:h-[86vh] sm:rounded-[36px]" onClick={(e) => e.stopPropagation()}>
         <div className="border-b border-line bg-white/90 px-5 pb-3 pt-4">
           <div className="flex items-center justify-between">
-            <button onClick={onClose} className="text-[15px] text-accent">Fermer</button>
+            <button onClick={onClose} className="text-[15px] text-accent">Close</button>
             <div className="flex rounded-full bg-[#ececf0] p-0.5 text-[12px] font-medium">
-              {(["parler", "comment"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3 py-1 ${tab === t ? "bg-white shadow-sm" : "text-muted"}`}>{t === "parler" ? "Parler" : "Comment il marche"}</button>)}
+              {(["parler", "comment"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3 py-1 ${tab === t ? "bg-white shadow-sm" : "text-muted"}`}>{t === "parler" ? "Talk" : "How it works"}</button>)}
             </div>
           </div>
           <div className="mt-3 flex items-center gap-3">
@@ -95,7 +95,7 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
           </div>
           {techs.length > 0 && tab === "parler" && (
             <select value={who} onChange={(e) => setWho(e.target.value)} className="mt-3 w-full rounded-xl border border-line bg-white px-3 py-2 text-[13px]">
-              {techs.map((t) => <option key={t.matricule} value={`${t.nom} (${t.matricule}, technicien ${t.site})`}>{t.nom} · {t.matricule} · {t.site}</option>)}
+              {techs.map((t) => <option key={t.matricule} value={`${t.nom} (${t.matricule}, technician ${t.site})`}>{t.nom} · {t.matricule} · {t.site}</option>)}
             </select>
           )}
         </div>
@@ -105,7 +105,7 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
             <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
               {msgs.map((m, i) => (
                 <div key={i} className={`rise flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
-                  {m.steps && m.steps.length > 0 && <p className="mb-1 px-1 text-[11px] text-muted">⌕ {m.steps.length} recherche{m.steps.length > 1 ? "s" : ""} dans les données</p>}
+                  {m.steps && m.steps.length > 0 && <p className="mb-1 px-1 text-[11px] text-muted">⌕ {m.steps.length} data {m.steps.length > 1 ? "lookups" : "lookup"}</p>}
                   {(m.content || (busy && i === msgs.length - 1)) && (
                     <div className={`max-w-[85%] whitespace-pre-wrap rounded-[20px] px-4 py-2.5 text-[15px] leading-snug ${m.role === "user" ? "rounded-br-md bg-accent text-white" : "rounded-bl-md bg-white shadow-sm"}`}>{m.content || "…"}</div>
                   )}
@@ -121,26 +121,26 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
             <div className="border-t border-line bg-white/90 p-3">
               {voice && (
                 <div className="mb-3 flex flex-col items-center">
-                  <button onClick={mic} disabled={busy} className={`grid h-16 w-16 place-items-center rounded-full text-[26px] text-white transition disabled:opacity-40 ${listening ? "bg-red-500 pulse" : "bg-fg"}`} aria-label="Parler">{listening ? "■" : "🎙"}</button>
-                  <p className="mt-1.5 text-[11px] text-muted">{listening ? "Je vous écoute…" : "Appuyez et parlez"}</p>
+                  <button onClick={mic} disabled={busy} className={`grid h-16 w-16 place-items-center rounded-full text-[26px] text-white transition disabled:opacity-40 ${listening ? "bg-red-500 pulse" : "bg-fg"}`} aria-label="Talk">{listening ? "■" : "🎙"}</button>
+                  <p className="mt-1.5 text-[11px] text-muted">{listening ? "Listening…" : "Tap and talk"}</p>
                 </div>
               )}
               <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2">
-                <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={voice ? "…ou tapez ici" : "Écrivez à " + spec.prenom} className="flex-1 rounded-full border border-line bg-white px-4 py-2.5 text-[15px] outline-none focus:border-accent" />
-                <button disabled={busy || !input.trim()} className="rounded-full bg-accent px-4 text-[15px] font-medium text-white disabled:opacity-30">Envoyer</button>
+                <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={voice ? "…or type here" : "Message " + spec.prenom} className="flex-1 rounded-full border border-line bg-white px-4 py-2.5 text-[15px] outline-none focus:border-accent" />
+                <button disabled={busy || !input.trim()} className="rounded-full bg-accent px-4 text-[15px] font-medium text-white disabled:opacity-30">Send</button>
               </form>
             </div>
           </>
         ) : (
           <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 text-[13px]">
-            <div><p className="font-semibold">Pourquoi il existe</p><p className="mt-1 text-muted">{spec.opportunite.probleme} {spec.opportunite.preuve}</p></div>
-            <div><p className="font-semibold">Ses outils (écrits par le FDE)</p>
+            <div><p className="font-semibold">Why it exists</p><p className="mt-1 text-muted">{spec.opportunite.probleme} {spec.opportunite.preuve}</p></div>
+            <div><p className="font-semibold">Its tools (written by bob)</p>
               {spec.outils.map((o) => <details key={o.nom} className="mt-2 rounded-xl bg-white p-3"><summary className="cursor-pointer">{o.description}</summary><pre className="mt-2 overflow-x-auto rounded-lg bg-[#1d1d1f] p-2 font-mono text-[10px] text-[#e8e8ed]">{o.sql}</pre></details>)}
             </div>
-            <div><p className="font-semibold">Tests passés avant la mise en poste</p>
+            <div><p className="font-semibold">Tests passed before going live</p>
               {spec.tests.map((t, i) => <div key={i} className="mt-2 rounded-xl bg-white p-3"><p><span className={t.ok ? "text-ok" : "text-red-600"}>{t.ok ? "✓" : "✕"}</span> {t.scenario}</p>{t.verdict && <p className="mt-1 text-muted">{t.verdict}</p>}</div>)}
             </div>
-            <div><p className="font-semibold">Ses consignes</p><p className="mt-1 whitespace-pre-wrap rounded-xl bg-white p-3 text-muted">{spec.instructions}</p></div>
+            <div><p className="font-semibold">Its instructions</p><p className="mt-1 whitespace-pre-wrap rounded-xl bg-white p-3 text-muted">{spec.instructions}</p></div>
           </div>
         )}
       </div>

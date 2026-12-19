@@ -2,7 +2,7 @@
 
 import { Bob } from "@/components/pixel";
 
-/** Écran de secours : si la démo plante dans le navigateur, on propose de la réinitialiser. */
+/** Fallback screen: if the demo crashes in the browser, offer to reset it. */
 export default function DemoError({ reset }: { error: Error; reset: () => void }) {
   function hardReset() {
     try {
@@ -14,9 +14,9 @@ export default function DemoError({ reset }: { error: Error; reset: () => void }
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-6 text-center">
       <Bob scale={6} />
-      <h1 className="text-[32px]">Oups, bob a fait tomber une brique.</h1>
-      <p className="max-w-md text-muted">La démo a gardé d&apos;anciennes données dans ce navigateur. Un clic et on repart proprement.</p>
-      <button onClick={hardReset} className="px-btn bg-accent px-6 py-3 text-white">réinitialiser la démo</button>
+      <h1 className="text-[32px]">Oops, bob dropped a brick.</h1>
+      <p className="max-w-md text-muted">The demo kept old data in this browser. One click and you start fresh.</p>
+      <button onClick={hardReset} className="px-btn bg-accent px-6 py-3 text-white">reset the demo</button>
     </main>
   );
 }
