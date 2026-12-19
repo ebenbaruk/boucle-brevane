@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Boucle · l'ingénieur IA autonome de Brévane",
-  description: "Un agent qui trouve les problèmes de l'entreprise, construit la solution, la teste sur l'historique et la met en production. En boucle.",
+  title: "Forge · l'ingénieur IA qui reconstruit votre entreprise",
+  description: "Forge trouve ce qui coûte, vous validez, il construit et teste l'agent IA qui le résout.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
