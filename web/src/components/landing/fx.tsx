@@ -76,8 +76,9 @@ export function Tag({ children, tone = "light", className = "" }: { children: Re
 }
 
 export const LANDING_CSS = `
-.bob-rv{opacity:0;transform:translateY(20px)}
-.bob-rv.is-in{opacity:1;transform:none;transition:opacity .45s steps(5),transform .45s steps(5)}
+.bob-rv{opacity:1}
+.bob-rv.is-in{animation:bob-rise .4s steps(4) both}
+@keyframes bob-rise{from{transform:translateY(12px)}to{transform:none}}
 @keyframes bob-drop{0%{transform:translateY(-260px);opacity:0}10%{opacity:1}100%{transform:translateY(0);opacity:1}}
 .bob-drop{animation:bob-drop .55s steps(7) both}
 @keyframes bob-cloud{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}

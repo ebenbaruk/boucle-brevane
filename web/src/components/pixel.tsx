@@ -5,8 +5,18 @@ type Palette = Record<string, string>;
 export function Sprite({ rows, palette, scale = 4, className, title }: { rows: string[]; palette: Palette; scale?: number; className?: string; title?: string }) {
   const w = Math.max(...rows.map((r) => r.length));
   const h = rows.length;
+  // Fusionne les pixels voisins de même couleur en un seul rectangle (beaucoup moins d'éléments à dessiner).
   const rects: React.ReactElement[] = [];
-  rows.forEach((r, y) => [...r].forEach((c, x) => { if (palette[c]) rects.push(<rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={palette[c]} />); }));
+  rows.forEach((r, y) => {
+    let x = 0;
+    while (x < r.length) {
+      const c = r[x];
+      let n = 1;
+      while (x + n < r.length && r[x + n] === c) n++;
+      if (palette[c]) rects.push(<rect key={`${x}-${y}`} x={x} y={y} width={n + 0.02} height={1.02} fill={palette[c]} />);
+      x += n;
+    }
+  });
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width={w * scale} height={h * scale} shapeRendering="crispEdges" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       {rects}
