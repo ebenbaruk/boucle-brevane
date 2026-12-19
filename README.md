@@ -4,13 +4,15 @@
 
 | Field | Details |
 |---|---|
-| **Team Name** | `[Team name]` |
+| **Team Name** | **Bob** |
 | **Builders (2)** | `[Teammate 1 · GitHub/LinkedIn]` · `[Teammate 2 · GitHub/LinkedIn]` |
 | **Live App (1-click, no login)** | **[boucle-brevane.vercel.app](https://boucle-brevane.vercel.app)** · CEO workspace: **[/app](https://boucle-brevane.vercel.app/app)** · technician app: **[/terrain](https://boucle-brevane.vercel.app/terrain)** |
 | **Demo Link** | **[Demo video (1:18)](docs/demo.mp4)** · screenshots below |
 | **AI Agent Orchestration Chart** | [Section 5](#5-how-we-built-it-with-ai-orchestration-chart) · build workflow: [`docs/ai-orchestration.png`](docs/ai-orchestration.png) · product architecture (the loop): [`docs/ai-architecture.pdf`](docs/ai-architecture.pdf) |
 
-> **Judge 1-click access:** no login, no setup. Open the link, click **launch the demo**, then **Connect everything**.
+> **Judge 1-click access:** no login, no setup. Open the link (French by default, **EN** in the top bar), click **launch the demo**, then **Connect everything**.
+
+**Read more:** [Why BOB: the thesis, market and moat](docs/WHY-BOB.md) · [Evidence: every claim with the SQL to reproduce it](docs/EVIDENCE.md) · [Architecture deep dive](docs/ARCHITECTURE.md) · [Demo script and Q&A](docs/DEMO-SCRIPT.md) · [Architecture poster (PDF)](docs/ai-architecture.pdf)
 
 ![BOB landing](docs/screenshots/01-landing.jpg)
 
@@ -22,15 +24,15 @@
 
 **BOB is built for one person: the CEO.** Marion, CEO of Brévane Froid & Cuisine, needs to find about €1M a year before June 2027, with no hiring, no firing, and no capex above €10k. She doesn't need another dashboard. She needs an engineer who already read everything, tells her the truth, and builds the fix.
 
-**What BOB found in Brévane's data** (every number below comes from SQL run by the AI on the 20 raw exports):
+**What BOB found in Brévane's data** (every number below is reproducible with the SQL in [docs/EVIDENCE.md](docs/EVIDENCE.md)):
 
 | What the team believes | What the data shows |
 |---|---|
-| Dispatcher: "we fix 9 breakdowns out of 10 on the first visit" | **66%**. 10,646 return visits for 31,589 breakdowns, the same rate in Paris and Lyon |
+| Dispatcher: "we fix 9 breakdowns out of 10 on the first visit" | **66%** in Paris, 65% in Lyon: 11,110 return visits for 33,046 breakdowns |
 | CFO: "our DSO is around 50 days" | **75 days**: €3.47M of receivables on €16.98M of sales incl. VAT |
-| CEO: "I'm sure we bill everything we do" | **2,252** completed Lyon jobs never billed, paper sheets lost on the way |
+| CEO: "I'm sure we bill everything we do" | **2,665** completed, out-of-contract Lyon jobs never billed, paper sheets lost on the way |
 | Warranty buyer: "we miss about half of the claims" | **69%**: 155 of 224 eligible parts never claimed |
-| Head of operations: "first-time fix around 80%" | **85%** of failures come from a part missing in the van, whose kit dates from 2019 |
+| Lyon branch director: "half as many return visits as Paris" | The same: **0.34** return visits per breakdown in Lyon, 0.33 in Paris. **79%** of unresolved breakdowns end in "part to order": the van kit dates from 2019 |
 
 **Why current tools fail:** a dashboard shows the leak but fixes nothing. A chatbot answers questions but builds nothing. Consultants write a report and leave. Nobody connects Sage, EBP, Sellsy, Aircall, the inboxes and the paper sheets, and nobody ships the fix.
 
