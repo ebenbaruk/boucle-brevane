@@ -107,6 +107,7 @@ export default function Landing() {
           <div className="hidden items-center gap-6 text-[15px] lowercase md:flex">
             <a href="#boucle" className="hover:text-accent">the loop</a>
             <a href="#methode" className="hover:text-accent">method</a>
+            <a href="#pricing" className="hover:text-accent">pricing</a>
             <a href="#outils" className="hover:text-accent">tools</a>
             <a href="#cas" className="hover:text-accent">case study</a>
             <a href="#briques" className="hover:text-accent">bricks</a>
@@ -322,6 +323,32 @@ export default function Landing() {
           />
           <BrickAssembler />
         </div>
+      </section>
+
+      {/* Pricing */}
+      <section id="pricing" className="mx-auto max-w-6xl px-5 py-24 sm:py-28">
+        <SectionHead tag="pricing" title="Free to start. Paid from the gains." sub="We sell what a team of forward deployed engineers would deliver, not their hours." />
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <div className="px-box p-7">
+            <p className="font-pixel text-[14px] lowercase text-muted">1 · diagnosis</p>
+            <p className="mt-3 text-[44px] font-bold tracking-tight">Free</p>
+            <p className="text-[15px] text-muted">in 48 hours</p>
+            <p className="mt-5 text-[15px] leading-relaxed">Bob connects to your tools and shows you the thesis, the blind spots and every leak, in euros, with sources. You see the money before you pay anything.</p>
+          </div>
+          <div className="px-box bg-[#fff8e1] p-7">
+            <p className="font-pixel text-[14px] lowercase text-muted">2 · bob factory</p>
+            <p className="mt-3 text-[44px] font-bold tracking-tight">€15k<span className="text-[18px] font-medium text-muted"> / month</span></p>
+            <p className="text-[15px] text-muted">+ €4k / month per extra system</p>
+            <p className="mt-5 text-[15px] leading-relaxed">All connectors, the CEO workspace, continuous discovery, up to 3 systems in production. Bob builds, tests, ships and maintains them, in a loop.</p>
+          </div>
+          <div className="px-box p-7">
+            <p className="font-pixel text-[14px] lowercase text-muted">3 · performance</p>
+            <p className="mt-3 text-[44px] font-bold tracking-tight">15%</p>
+            <p className="text-[15px] text-muted">of measured gains, year one</p>
+            <p className="mt-5 text-[15px] leading-relaxed">Revenue recovered, cash collected, costs avoided, measured by Bob&apos;s own test bench. Under 3× what you paid after 6 months? You stop paying.</p>
+          </div>
+        </div>
+        <p className="mt-6 text-[15px] text-muted">Company under court protection? The first 90 days have no fixed fee: only 25% of the cash Bob actually recovers. A team of three forward deployed engineers costs over €600k a year and guarantees nothing.</p>
       </section>
 
       {/* Final call to action */}

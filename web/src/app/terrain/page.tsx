@@ -26,6 +26,12 @@ export default function Terrain() {
   const recRef = useRef<Rec | null>(null);
 
   useEffect(() => { fetch("/api/techniciens").then((r) => r.json()).then(setTechs).catch(() => {}); }, []);
+  // Demo: /terrain?say=... sends that dictation on load (as if the technician had spoken it).
+  useEffect(() => {
+    const say = new URLSearchParams(window.location.search).get("say");
+    if (say) setTimeout(() => { setText(say); send(say); }, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => { fetch(`/api/terrain?m=${me}`).then((r) => r.json()).then(setVisits).catch(() => {}); }, [me]);
 
   async function send(t: string) {
