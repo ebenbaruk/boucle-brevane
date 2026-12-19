@@ -17,12 +17,12 @@ type Stage = "discovery" | "validation" | "build" | "test" | "ship";
 type Diag = Diagnostic;
 export type JournalItem = { at: string; agent: string; action: Action };
 
-const STAGES: { id: Stage; n: string; label: string }[] = [
-  { id: "discovery", n: "01", label: "Diagnostic" },
-  { id: "validation", n: "02", label: "Validation" },
-  { id: "build", n: "03", label: "Build" },
-  { id: "test", n: "04", label: "Tests" },
-  { id: "ship", n: "05", label: "En poste" },
+const STAGES: { id: Stage; n: string; label: string; who: string }[] = [
+  { id: "discovery", n: "01", label: "Discovery", who: "bob" },
+  { id: "validation", n: "02", label: "Décision", who: "vous" },
+  { id: "build", n: "03", label: "Build", who: "bob" },
+  { id: "test", n: "04", label: "Test", who: "bob" },
+  { id: "ship", n: "05", label: "Production", who: "bob" },
 ];
 const K = { diag: "forge.diag.v5", agents: "forge.agents.v5", journal: "forge.journal.v5", systems: "forge.systems.v5", connected: "forge.connected.v5" };
 
@@ -150,7 +150,7 @@ export default function Home() {
               <h1 className="mx-auto mt-4 max-w-4xl text-[46px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[72px]">
                 Bonjour Marion.<br /><span className="text-muted">Voici votre entreprise.</span>
               </h1>
-              <p className="mx-auto mt-6 max-w-xl text-[19px] leading-snug text-muted">10 sources connectées. bob a tout lu. voici ce qu&apos;il propose de construire.</p>
+              <p className="mx-auto mt-6 max-w-xl text-[19px] leading-snug text-muted">bob a lu vos 10 sources. il propose, vous décidez, il construit, teste et livre. puis il recommence.</p>
               <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                 <button onClick={runDiscovery} disabled={!!busy} className="rounded-full bg-fg px-6 py-3 text-[15px] font-medium text-white transition hover:opacity-85 disabled:opacity-30">
                   {busy === "discover" ? "Diagnostic en cours…" : "Lancer le diagnostic"}
@@ -176,7 +176,7 @@ export default function Home() {
                 return (
                   <div key={s.id} className="flex items-center gap-1">
                     <div className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 transition ${state === "on" ? "bg-accent text-white" : state === "done" ? "text-fg" : "text-muted"}`}>
-                      <span className={`font-mono text-[11px] ${state === "on" ? "opacity-80" : "opacity-50"}`}>{s.n}</span>{s.label}
+                      <span className={`font-mono text-[11px] ${state === "on" ? "opacity-80" : "opacity-50"}`}>{s.n}</span>{s.label}<span className={`ml-1 px-1 font-mono text-[10px] ${s.who === "vous" ? "bg-fg text-white" : "bg-[#f2b632] text-fg"}`}>{s.who}</span>
                     </div>
                     {i < STAGES.length - 1 && <span className="h-px w-5 bg-line" />}
                   </div>
@@ -352,7 +352,7 @@ function DiagView({ diag, agents, busy, onGo }: { diag: Diag; agents: AgentSpec[
       </section>
 
       <section className="mx-auto max-w-6xl">
-        <H2 n="04 · Plan à 90 jours" t="Ce qu'il propose de construire." sub="Rien ne se construit sans votre validation, sauf en autopilote." />
+        <H2 n="04 · Plan à 90 jours" t="bob propose. Vous décidez." sub="Rien ne se construit sans votre accord, sauf si vous activez l'autopilote." />
         <div className="grid gap-4 lg:grid-cols-3">
           {horizons.filter((h) => diag.items.some((o) => (o.horizon || "Mois 1") === h)).map((h) => (
             <div key={h}>
@@ -404,7 +404,7 @@ function PlanCard({ o, onGo, disabled }: { o: Opportunity; onGo: () => void; dis
       <div className="mt-3 flex flex-wrap gap-1.5">{(o.sources || []).map((s, j) => <span key={j} className="rounded-md border border-line px-2 py-0.5 font-mono text-[10.5px] text-muted">{s}</span>)}</div>
       {open && <div className="mt-3 space-y-1.5 text-[13px]"><p><span className="text-muted">Preuve · </span>{o.preuve}</p><p><span className="text-muted">Calcul · </span>{o.calcul}</p><p><span className="text-muted">Fait · </span>{o.solution.ce_quil_fait.join(" · ")}</p></div>}
       <div className="mt-5 flex items-center gap-3">
-        <button onClick={onGo} disabled={disabled} className="rounded-full bg-fg px-4 py-2 text-[13px] font-medium text-white transition hover:opacity-85 disabled:opacity-25">Valider et construire</button>
+        <button onClick={onGo} disabled={disabled} className="rounded-full bg-fg px-4 py-2 text-[13px] font-medium text-white transition hover:opacity-85 disabled:opacity-25">Je valide · bob construit</button>
         <button onClick={() => setOpen(!open)} className="text-[12px] text-accent">{open ? "Moins" : "Pourquoi"}</button>
       </div>
     </article>

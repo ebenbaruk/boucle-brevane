@@ -5,6 +5,7 @@ import { Bob, Brick, LOGO } from "@/components/pixel";
 import { BrickAssembler } from "@/components/landing/BrickAssembler";
 import { Counter, LANDING_CSS, Reveal, Tag } from "@/components/landing/fx";
 import { HeroScene } from "@/components/landing/HeroScene";
+import { Loop } from "@/components/landing/Loop";
 
 const RED = "#d94a3d", YEL = "#f2b632", BLU = "#3b6fd9", GRN = "#5b8a1e";
 
@@ -104,6 +105,7 @@ export default function Landing() {
             <span className="font-pixel text-[24px] leading-none">bob</span>
           </Link>
           <div className="hidden items-center gap-6 text-[15px] lowercase md:flex">
+            <a href="#boucle" className="hover:text-accent">la boucle</a>
             <a href="#methode" className="hover:text-accent">méthode</a>
             <a href="#outils" className="hover:text-accent">outils</a>
             <a href="#cas" className="hover:text-accent">cas réel</a>
@@ -125,17 +127,19 @@ export default function Landing() {
             </Tag>
             <h1 className="rise mt-5 text-[46px] leading-[0.92] sm:text-[60px] lg:text-[76px]">BOB construit ton entreprise.</h1>
             <p className="rise mt-5 max-w-[44ch] text-[17px] leading-relaxed sm:text-[19px]">
-              Il connecte tes outils, comprend ta boîte, décide avec toi, puis bâtit de vrais logiciels. Brique par brique.
+              Ton ingénieur IA. Il fouille ta boîte, te propose quoi faire. Tu décides. Il construit, teste et livre. Puis il recommence.
             </p>
             <div className="rise mt-7 flex flex-wrap items-center gap-3">
               <Cta />
-              <a href="#methode" className="px-btn bg-card px-5 py-3 text-[17px] lowercase">
-                voir la méthode
+              <a href="#boucle" className="px-btn bg-card px-5 py-3 text-[17px] lowercase">
+                voir la boucle
               </a>
             </div>
           </div>
         </div>
       </HeroScene>
+
+      <Loop />
 
       {/* Le goulot */}
       <section className="mx-auto max-w-6xl px-5 py-24 sm:py-32">

@@ -40,7 +40,7 @@ body {
 }
 
 /* Titres en police pixel partout */
-h1, h2, h3 { font-family: var(--font-px), monospace; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--font-gr), ui-sans-serif, sans-serif; font-weight: 700; letter-spacing: -0.035em; }
 
 /* Cadre pixel : bord 2px et coins crantés */
 .px-box {

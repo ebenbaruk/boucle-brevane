@@ -66,3 +66,28 @@ function shade(hex: string, amt: number) {
 
 // Vraies icônes des outils (favicon officiel de chaque site).
 export const LOGO = (domain: string) => `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
+
+// Le CEO : costume, cravate rouge, tablette.
+export const CEO_ROWS = [
+  ".....KKKKKK.......",
+  "....KKKKKKKK......",
+  "....KSSSSSSK......",
+  "....SSSSSSSS......",
+  "....SKSSSSKS......",
+  "....SSSSSSSS......",
+  "....SSSRRSSS......",
+  ".....SSSSSS.......",
+  "...NNNWWRWWNNN....",
+  "..SNNNNWRWNNNNS...",
+  "..SNNNNWRWNNNNSTT.",
+  "..SNNNNNRNNNNNSTT.",
+  "...NNNNNNNNNNN.TT.",
+  "...NNNN...NNNN....",
+  "...NNNN...NNNN....",
+  "..KKKKK...KKKKK...",
+];
+export const CEO_PALETTE: Record<string, string> = { K: "#1e2433", S: "#e8b48f", R: "#d94a3d", N: "#2b3242", W: "#ffffff", T: "#9aa1ad" };
+
+export function Ceo({ scale = 4, className }: { scale?: number; className?: string }) {
+  return <Sprite rows={CEO_ROWS} palette={CEO_PALETTE} scale={scale} className={className} title="Le CEO" />;
+}
