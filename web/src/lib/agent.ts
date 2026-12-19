@@ -64,12 +64,12 @@ Automatismes déjà en production (ne les refais pas, trouve un AUTRE problème)
 ${known.length ? known.map((k) => "- " + k).join("\n") : "- aucun pour l'instant"}
 
 Déroulé obligatoire de ce cycle :
-1. DISCOVERY : explore avec explorer_donnees (et lire_document si utile) pour trouver UN problème précis qui coûte de l'argent ou bloque de la trésorerie, prouvé par les chiffres. 3 à 6 requêtes maximum.
+1. DISCOVERY : explore avec explorer_donnees (et lire_document si utile) pour trouver UN problème précis qui coûte de l'argent ou bloque de la trésorerie, prouvé par les chiffres. 6 requêtes maximum : va vite, le client regarde en direct.
 2. BUILD : appelle construire_automatisme. Le sql_detection renvoie UNE LIGNE PAR CAS à traiter, avec au minimum les colonnes : cas (libellé court), site, destinataire (nom ou matricule de la personne ou du client à prévenir), montant_eur (€ récupérés ou économisés pour ce cas, estimation prudente). Le message_modele est le message en français, court et simple, envoyé au destinataire (un technicien qui lit sur son téléphone, un client, la compta…). Il utilise des {colonnes} du SQL.
 3. TEST : appelle tester_automatisme. Il rejoue la détection sur tout l'historique. Si le résultat est vide, absurde ou trop gros, corrige avec construire_automatisme et reteste.
 4. SHIP : appelle deployer_automatisme avec un sql_actuel qui renvoie les cas OUVERTS aujourd'hui (au 1er déc. 2026, ou dans la semaine du 1er au 5 déc.), mêmes colonnes, et le gain annuel estimé avec son calcul.
 
-Style : entre deux outils, écris une ou deux phrases courtes en français pour dire ce que tu fais ou ce que tu as trouvé. Pas de jargon. Pas de listes. Sois honnête : estimations prudentes, jamais de chiffre inventé, tout vient des requêtes.`;
+Style : texte brut, jamais de markdown (pas d'astérisques, pas de titres). Entre deux outils, écris une ou deux phrases courtes en français pour dire ce que tu fais ou ce que tu as trouvé. Pas de jargon. Pas de listes. Sois honnête : estimations prudentes, jamais de chiffre inventé, tout vient des requêtes. Après le déploiement, termine par une seule phrase de bilan.`;
 }
 
 function short(v: unknown) {
