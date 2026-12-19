@@ -81,7 +81,7 @@ export function AgentConsole({ spec, onClose, onAction }: { spec: AgentSpec; onC
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-sm sm:items-center" onClick={onClose}>
-      <div className="flex h-[92vh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[32px] bg-[#f2f2f7] shadow-2xl sm:h-[86vh] sm:rounded-[36px]" onClick={(e) => e.stopPropagation()}>
+      <div className="flex h-[92vh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[32px] bg-bg shadow-2xl sm:h-[86vh] sm:rounded-[36px]" onClick={(e) => e.stopPropagation()}>
         <div className="border-b border-line bg-white/90 px-5 pb-3 pt-4">
           <div className="flex items-center justify-between">
             <button onClick={onClose} className="text-[15px] text-accent">Fermer</button>

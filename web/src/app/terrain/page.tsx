@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Bob } from "@/components/pixel";
 
 type Tech = { matricule: string; nom: string; site: string; visites: number };
 type Visit = Record<string, string | null>;
@@ -53,10 +54,10 @@ export default function Terrain() {
   const today = visits.filter((v) => v.date_prevue === "2026-12-01");
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col bg-[#f2f2f7] px-5 pb-10 pt-6">
+    <main className="mx-auto flex min-h-screen max-w-md flex-col bg-bg px-5 pb-10 pt-6">
       <div className="flex items-center justify-between">
         <a href="/app" className="text-[14px] text-accent">‹ BOB</a>
-        <p className="text-[13px] font-semibold">Brévane · Terrain</p>
+        <p className="flex items-center gap-2 font-pixel text-[15px] font-bold"><Bob scale={2} /> bob · terrain</p>
         <span className="w-12" />
       </div>
       <select value={me} onChange={(e) => setMe(e.target.value)} className="mt-4 w-full rounded-2xl border border-line bg-white px-4 py-3 text-[15px]">
